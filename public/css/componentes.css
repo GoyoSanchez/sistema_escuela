@@ -1,0 +1,102 @@
+/*----------- Inicio estilos parte superior dashboard -----------*/
+/* Navegación superior */
+.encabezado {
+    background-color: var(--primary-color);
+}
+
+/* Ajusta tamaño del nombre que está arriba a la izquierda */
+.navbar {
+    align-items: stretch;
+    padding: 0;
+}
+
+/* Nombre que está arriba a la izquierda */
+.navbar-brand {
+    background-color: var(--secondary-color);
+}
+
+/* Flecha que se muestra al lado del icono de opciones */
+.navbar-nav .nav-item .nav-link.dropdown-toggle::after {
+    border-top: 0.3em solid #ffffff;
+}
+/*----------- Fin estilos parte superior dashboard -----------*/
+
+
+
+
+/*-----------Inicio estilos parte izquierda dashboard -----------*/
+/* Dashboard izquierdo */
+.sb-sidenav {
+    background-color: var(--primary-color);
+    color: var(--color-claro);
+}
+
+/* Opciones del sistema */
+.sb-sidenav .nav-link {
+    color: var(--color-claro-opaco) ;
+}
+nav .nav-link:hover {
+    /* transform: scale(1.05); */
+    color: rgb(122 122 255);
+}
+
+/* Menu activo */
+nav .nav-link.active {
+    font-weight: 600;
+    color: var(--color-dark);
+    background-color: var(--main-container-background);
+    border-top-left-radius: 13px;
+    border-bottom-left-radius: 13px;
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+}
+
+/* Secciones. Ej. Estudiantes, representantes... */
+.sb-sidenav .seccion-dashboard {
+    color: var(--color-claro);
+    font-weight: 600;
+}
+
+/* Nombre del usuario abajo a la izquierda */
+.sb-sidenav-footer {
+    background-color: var(--secondary-color);
+    color: var(--color-dark);
+}
+/*----------- Fin estilos parte izquierda dashboard -----------*/
+
+
+
+
+/*----------- Inicio estilos contenido de las paginas -----------*/
+.titulo-seccion {
+    background-color: var(--color-claro);
+    color: var(--primary-color);
+}
+
+.contenedor {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* flex fill hace que el contenedor crezca en caso de ser necesario */
+    flex: 1 1 auto;
+    background-color: var(--content-background-color);
+}
+
+/* Contenido principal */
+.main {
+    min-height: 70%;
+    width: 70%;
+    background-color: var(--main-container-background);
+    border-radius: 20px;
+    margin: 50px auto;
+    padding: 40px 60px;
+}
+/*----------- Fin estilos contenido de las paginas -----------*/
+
+
+
+
+/*----------- Inicio estilos footer -----------*/
+footer {
+    background-color: var(--secondary-color);
+}

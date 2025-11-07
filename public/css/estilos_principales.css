@@ -1,0 +1,490 @@
+@font-face {
+    font-family: "Poppins";
+    src: url("../fuentes/Poppins-Light.ttf") format('truetype');
+    font-weight: 300;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fuentes/Poppins-Regular.ttf") format('truetype');
+    font-weight: 400;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fuentes/Poppins-Medium.ttf") format('truetype');
+    font-weight: 500;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fuentes/Poppins-SemiBold.ttf") format('truetype');
+    font-weight: 600;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fuentes/Poppins-Bold.ttf") format('truetype');
+    font-weight: 700;
+    font-style: normal;
+}
+@font-face {
+    font-family: "Poppins";
+    src: url("../fuentes/Poppins-Black.ttf") format('truetype');
+    font-weight: 900;
+    font-style: normal;
+}
+
+body {
+    font-family: "Poppins", "sans-serif";
+    font-size: 90%;
+}
+
+:root {
+
+    /* Colores Dashboard */
+    --primary-color: #153448; /* Color principal más oscuro */
+    --secondary-color: #B5C0D0; /* Color secundario más neutro */
+    --dashboard-title-text-color: #e6eef5; /* Texto de títulos más claro para mayor legibilidad */
+    --dashboard-subtitle-text-color: #E0E4E9; /* Subtítulos ligeramente más oscuros que los títulos */
+
+    --color-claro:#fff;
+    --color-claro-opaco: #dadada;
+    --color-dark:#000;
+
+    --main-title-color: #7A8FA6; /* Color de títulos principales más cálido */
+    --main-title-text-color: #FFFFFF; /* Texto de títulos principales en blanco para buen contraste */
+    --main-container-background: #fff; /* Fondo del contenedor principal más claro */
+    --content-background-color: #e3e3e7; /* Fondo del contenido ligeramente gris */
+
+}
+
+p {
+    margin: 0;
+}
+
+.w-35 {
+    width: 35% !important;
+}
+.w-40 {
+    width: 40% !important;
+}
+
+.espacios-inicio {
+    white-space: pre;
+}
+
+/*------------------------------- Botones -------------------------------*/
+.boton {
+    background-color: #235475;
+    color: var(--color-claro);
+    border: none;
+    border-radius: 15px;
+    padding: 10px;
+    width: 120px;
+    font-weight: 700;
+    font-size: large;
+}
+
+.boton:hover {
+    transform: scale(1.05);
+    filter: brightness(92%);
+}
+
+.boton2 {
+    background-color: transparent;
+    border: 1.5px solid rgb(115, 159, 218);
+    color: var(--primary-color);
+    border-radius: 15px;
+    padding: 10px;
+    width: 120px;
+    font-weight: 700;
+    font-size: large;
+    text-decoration: underline;
+}
+
+.boton2:hover {
+    color: var(--color-claro);
+    background-color: #235475;
+    text-decoration: none;
+}
+
+.btn-crecer:hover {
+    transform: scale(1.05);
+    filter: brightness(92%)
+}
+
+.btn-opcion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    
+    /* Forma y color */
+    background-color: #ebeff0;
+    color: #071824; /* Texto blanco para el contraste */
+    border: solid .4rem #012b49;
+    border-radius: 15px; /* Bordes redondeados */
+    padding: 20px;
+    text-decoration: none; /* Quita el subrayado del enlace */
+    transition: background-color 0.3s ease; /* Transición suave al pasar el mouse */
+
+    /* Sombra opcional para un mejor efecto 3D */
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+
+    width: 250px; /* Ancho fijo */
+    height: 200px; /* Alto fijo */
+    
+    /* Permite que el texto se ajuste si es largo */
+    overflow-wrap: break-word; 
+    word-wrap: break-word; 
+}
+
+.btn-opcion:hover {
+    background-color: #e6e6e6;
+    border: solid .3rem #003d68;/* Un azul más oscuro al pasar el mouse */
+}
+
+.btn-opcion .icono {
+    font-size: 2.5em; /* Tamaño grande para el ícono */
+    margin-bottom: 10px;
+}
+
+/* Ahora, usa .icono para estilizar el SVG que está dentro de él */
+.btn-opcion .icono svg {
+    width: 2.5rem; /* El tamaño del SVG se basa en el font-size de su padre */
+    height: auto;
+}
+
+/* Y .icono para el path para aplicar el color */
+.btn-opcion .icono svg path {
+    fill: #071824; /* Color del ícono (el mismo que el texto) */
+}
+
+.btn-opcion:hover .icono svg path {
+    fill: #3c9aff; /* Un color más oscuro al pasar el mouse */
+}
+
+.btn-opcion span {
+    font-size: 1.1em;
+}
+
+.edit-icon svg {
+    width: 1.8rem; /* Aumenta el tamaño del icono */
+    height: auto;
+    cursor: pointer; /* Muestra un cursor de "mano" para indicar que es clickeable */
+    transition: color 0.2s ease-in-out; /* Transición suave del color */
+}
+
+.edit-icon svg path {
+    fill: white;
+}
+
+.edit-icon:hover svg path {
+    fill: #3c9aff;
+}
+
+
+.bg-darker-secondary {
+    background-color: #262a2c;
+}
+/*------------------------------- Fin Botones -------------------------------*/
+
+.titulo {
+    margin-bottom: 35px;
+    font-size: calc(1.785rem + 0.2vw) !important;
+    font-weight: 600;
+    text-align: center;
+    color: var(--color-dark);
+    border-bottom: 1px solid #a2a9b1;
+}
+
+hr.separador {
+    padding: 2px;
+    margin: 0;
+    background: rgb(255,255,255);
+    background: linear-gradient(90deg, rgba(255,255,255,1) 0%, rgba(181,192,208,1) 50%, rgba(255,255,255,1) 100%);
+}
+
+
+/*------------------------ Estilos Textos ------------------------*/
+
+.relleno-azul-claro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(115, 159, 218);
+    color: var(--color-claro);
+    border-radius: 30px;
+    text-align: center;
+    height: 55px;
+}
+
+.relleno-gris-claro {
+    display: flex;
+    align-items: center; /* Centra verticalmente */
+    justify-content: center; /* Si también quieres centrarlo horizontalmente */
+    background-color: #e8e8f0;
+    border-bottom: .1px solid #aeaeb9;
+    color: var(--color-dark);
+    border-radius: 30px;
+    text-align: center;
+    padding: 15px;
+}
+/*------------------------ Fin Estilos Textos ------------------------*/
+
+
+
+/*------------------------ Formularios estilos ----------------------*/
+
+.grupo-formulario {
+    --pad: .8rem;
+}
+
+.input-control {
+    padding: var(--pad);
+    border-radius: 8px;
+    border: none;
+    border-bottom: 2px solid var(--primary-color);
+    outline: none;
+}
+select.input-control {
+    font-weight: 300;
+}
+.input-control:hover{
+    transform: scale(1.03);
+    cursor: inherit;
+}
+select.input-control:hover{
+    cursor: pointer;
+}
+.input-control:focus {
+    border-bottom: 3.3px solid var(--primary-color);
+}
+input[type="date"].input-control {
+    font-weight: 300;
+}
+
+.select-control {
+    padding: .6rem;
+    border-radius: 8px;
+    border: 1px solid var(--primary-color);
+    outline: none;
+    font-weight: 300;
+}
+
+.select-control:hover{
+    transform: scale(1.03);
+    cursor: pointer;
+    filter: brightness(95%);
+}
+
+.textarea-control {
+    padding: var(--pad);
+    border-radius: 20px;
+    border: 2px solid var(--primary-color);
+    color: inherit;
+    outline: none;
+}
+.textarea-control:hover{
+    transform: scale(1.03);
+    cursor: inherit;
+    filter: brightness(95%);
+}
+
+.textarea-control:focus {
+    border-bottom: 3px solid var(--primary-color);
+}
+
+label {
+    font-weight: 500;
+    font-size: 16px;
+}
+
+/*---------------------------- Fin Formularios Estilos ----------------------------*/
+
+.icon-black {
+    filter: invert(0%) sepia(0%) saturate(0%) hue-rotate(0deg) brightness(0%) contrast(100%);
+}
+
+.bg-primary-color {
+    background-color: var(--primary-color);
+}
+
+/* Estilos de icono de ojo (visibilidad de contraseña */
+.input-container {
+    position: relative;
+    /* Usa un layout de flexbox para alinear el input y el icono en una fila */
+    display: flex;
+    align-items: center;
+    width: 100%; /* Asegura que el contenedor ocupe todo el ancho disponible */
+}
+
+/* El input debe estirarse para ocupar el espacio restante */
+.input-control {
+    width: 100%; /* El input se estira para llenar el espacio disponible */
+    padding-right: 40px; /* Deja espacio para el icono */
+}
+
+/* El icono debe estar posicionado de forma absoluta dentro del input-container */
+.password-toggle-icon {
+    position: absolute;
+    right: 10px; /* Ajusta la posición a la derecha del input */
+    cursor: pointer;
+    z-index: 10; /* Asegura que el icono esté sobre el input */
+}
+
+/* Estilos para los íconos SVG */
+.password-toggle-icon svg {
+    width: 20px; /* Tamaño del SVG */
+    height: auto;
+    cursor: pointer;
+}
+
+.password-toggle-icon svg path {
+    fill: #071824; /* Cambia el color de relleno del ícono */
+    /* También puedes usar 'stroke' para el contorno si el ícono lo tiene */
+}
+
+.input-with-icon {
+    position: relative; /* Importante para el posicionamiento absoluto del ícono */
+    display: flex;
+    align-items: center; /* ¡Esta es la clave! Alinea verticalmente los elementos hijos */
+    flex-grow: 1; /* Esto es CLAVE para que ocupe todo el ancho disponible */
+}
+
+.input-group-text + .input-with-icon .form-control {
+    border-top-left-radius: 0 !important;
+    border-bottom-left-radius: 0 !important;
+}
+
+/* Centra el icono verticalmente dentro del input */
+.input-with-icon .password-toggle-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* ESTILOS DE LOS LOGS DE RUTAS */
+
+/* Panel de búsqueda */
+.panel-auditoria-bg {
+    background-color: #153448 !important; 
+    color: white;
+}
+
+/* Carta del log */
+.log-card-base {
+    background-color: #f7f9fc;
+}
+
+/* Efecto hover para mejor UX */
+.log-card-base:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(-2px);
+}
+
+/* 2. ESTILO PARA EL TEXTO DE RUTA (LA ACCIÓN) */
+.log-ruta-accion {
+    /* Color de fondo sutil para la ruta */
+    background-color: #e0f2f1; 
+    /* Color del texto para contraste */
+    color: #00796b !important; 
+    font-weight: bold;
+}
+
+/* 3. ESTILO PARA LA CÉDULA (DETALLE DE AUDITORÍA) */
+.log-detalle-auditoria {
+    font-size: 0.75rem; /* Más pequeño */
+    color: #6c757d !important; /* Gris sutil */
+    border-top: 1px dashed #ddd; /* Línea de puntos para separarla */
+    padding-top: 5px;
+}
+
+/* 4. ESTILO PARA EL ROL DEL USUARIO (BADGE) */
+.log-badge-rol {
+    color: white !important; 
+    font-weight: 500;
+    padding: 3px 8px; /* Ajuste de padding para mejor visual */
+    border-radius: 5px;
+}
+
+/* Mapeo de Colores (Variables CSS) */
+
+/* Rol: ADMINISTRADOR */
+.role-administrador { 
+    --role-main-color: #7700ff91; /* Azul */
+}
+/* Rol: ADMINISTRATIVO */
+.role-administrativo {
+    --role-main-color: #253fc6b3; /* Verde */
+}
+/* Rol: DESCONOCIDO (Fallback) */
+.role-rol-desconocido { 
+    --role-main-color: #6c757d; /* Gris */
+}
+
+/* 2. Aplicación de Estilos Generales */
+
+/* Borde Izquierdo y Punto de Actividad */
+.log-card-base[class*="role-"] {
+    border-left: 4px solid var(--role-main-color) !important;
+}
+
+/* Color del punto de actividad */
+.log-card-base[class*="role-"] .bi-dot {
+    color: var(--role-main-color) !important;
+}
+
+/* Color del Badge (Etiqueta del Rol) */
+.log-card-base[class*="role-"] .log-badge-rol {
+    background-color: var(--role-main-color) !important;
+    color: white !important;
+}
+
+/* Estilos de los botones del panel de filtro para los logs de rutas */
+.btn.btn-outline-secondary.btn-resetearLogsRutas {
+    background-color: #3C3C46 !important; 
+    color: white !important; /* Esencial para que el texto se vea en fondo oscuro */
+    border-color: white !important;
+    width: 7rem;
+}
+
+.btn.btn-outline-secondary.btn-resetearLogsRutas:hover {
+    background-color: #54546B !important; 
+}
+
+.btn.btn-primary.btn-filtrarLogsRutas {
+    background-color: #8F9AFF !important; 
+    color: white !important; /* Esencial para que el texto se vea en fondo oscuro */
+    border-color: white !important;
+    width: 7rem;
+}
+
+.btn.btn-primary.btn-filtrarLogsRutas:hover {
+    background-color: #A7AFFF !important; 
+    color: white !important; /* Esencial para que el texto se vea en fondo oscuro */
+    border-color: white !important;
+    width: 7rem;
+}
+
+/* Estilos de la alerta de reinicio de contraseña */
+.contenedor-contrasena-resaltada {
+    font-size: 2rem !important; 
+    font-weight: bold !important;
+    padding: 0.25rem !important;
+}
+.contrasena-resaltada {
+    /* Color de fondo amarillo de Bootstrap (bg-warning) */
+    background-color: #2c2347 !important; 
+    /* Color de texto negro para mejor contraste con amarillo */
+    color: #FFFFFF !important; 
+    /* Bordes redondeados sutiles */
+    border-radius: 0.25rem !important; 
+    /* Pequeño relleno para que el resaltado no esté pegado al texto */
+    padding: 0 0.4rem !important;
+}

@@ -1,0 +1,66 @@
+.mostrar {
+    display: flex !important;
+}
+
+.ocultar {
+    display: none !important;
+}
+
+.grilla1 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+}
+
+.grilla1__campos {
+    display: grid;
+    grid-template-columns: 33% 1fr;
+    gap: 1.5px;
+}
+
+
+.grilla1__campos2{
+    display: grid;
+    grid-template-columns: 25% 55% 1fr;
+    gap: 8px;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+
+.grilla2 {
+    display: grid;
+    gap: 10px;
+}
+
+.grilla2__fila1 {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    gap: 3px;
+}
+
+.grilla2__fila2 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3px;
+}
+
+.grilla2__columnas2 {
+    display: grid;
+    grid-template-columns:40% 1fr;
+    gap: 3px;
+}
+
+
+
+@media (max-width: 1360px) {
+    .grilla1 {
+        grid-template-columns: 1fr; /* Un solo columna en pantallas pequeñas */
+    }
+
+    .grilla2__fila2 {
+        grid-template-columns: 1fr;
+    }
+}

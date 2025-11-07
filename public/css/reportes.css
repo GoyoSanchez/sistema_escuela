@@ -1,0 +1,168 @@
+.grilla {
+    display: grid;
+    grid-template-columns: 25% repeat(4, 1fr);
+    row-gap: 20px;
+}
+
+.border-e {
+    border-right: 2px solid black;
+}
+
+/* -------------------------- ESTILOS PARA REPORTES DE REPRESENTANTES --------------------------*/
+
+.grilla2 {
+    display: grid;
+    grid-template-columns: 
+    minmax(150px, 25%)  /* Primera columna (título) */
+    1fr                 /* Columnas dinámicas */
+    1fr
+    1fr
+    minmax(80px, 1fr)   /* Penúltima columna (más pequeña, pero flexible) */
+    minmax(80px, 1fr);  /* Última columna (más pequeña, pero flexible) */
+}
+
+.reporte-representante {
+    display: grid;
+    grid-template-columns: minmax(150px, 2fr) 130px 110px 120px minmax(260px,2.5fr) minmax(150px, 2fr) 110px 70px 80px 75px;
+    border: 1px solid #dee2e6;
+    width: 100%;
+    overflow-x: auto; /* Para permitir scroll horizontal en pantallas pequeñas */
+}
+
+/* Cabecera y filas de la tabla */
+.reporte-representante-header,
+.reporte-representante-row {
+    display: contents; /* Importante para no envolver cada fila en un bloque */
+}
+
+/* Celdas de la tabla */
+.reporte-representante-cell {
+    padding: 8px;
+    border: 1px solid #dee2e6;
+    background-color: #fff;
+}
+
+/* Asegura que el texto dentro de las celdas se ajuste bien */
+.reporte-representante-cell {
+    white-space: normal; /* permite saltos de línea */
+    word-break: break-word; /* intenta romper en puntos lógicos */
+    overflow-wrap: anywhere; /* fuerza el salto si es necesario */
+}
+
+/* Estilo específico para las celdas de la cabecera */
+.reporte-representante-header .reporte-representante-cell {
+    background-color: #343a40;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Estilo para las filas de representantes */
+.reporte-representante-rep .reporte-representante-cell {
+    background-color: #f4f1ff;
+    cursor: pointer;
+}
+
+/* Estilo para las filas de estudiantes */
+.reporte-representante-est {
+    display: contents; /* No envolver en un bloque para mantener el formato en la tabla */
+}
+
+.reporte-representante-est .reporte-representante-cell {
+    background-color: #ffffff;
+}
+
+/* Las filas de estudiantes se ocultan por defecto */
+.reporte-oculto {
+    display: none;
+}
+
+/* La celda que abarca varias columnas (en este caso, para mostrar "Estudiante/s del Representante") */
+.reporte-span-5 {
+    text-align: center;
+    grid-column: span 5;
+    color: #0d6efd;
+}
+
+/* -------------------------- REGLAS PARA IMPRESIÓN -------------------------- */
+
+@media print {
+    /* Forzar una vista sin scroll horizontal y a pantalla completa */
+    html, body {
+        width: 100%;
+        overflow-x: hidden;
+        margin: 0;
+        padding: 0;
+    }
+
+    /* Ocultar filas de estudiantes cuando se imprime solo representantes */
+    body.solo-representantes .reporte-representante-est {
+        display: none !important;
+    }
+
+    /* Ocultar columnas de estudiantes cuando se imprime solo representantes */
+    body.solo-representantes .col-estudiante {
+        display: none !important;
+    }
+
+    /* Ajustar el layout para que las columnas de representantes se expandan */
+    body.solo-representantes .reporte-representante {
+        grid-template-columns: minmax(150px, 2fr) 120px 80px 130px minmax(200px, 2.5fr);
+    }
+
+    /* Asegurar que el contenedor ocupe todo el espacio disponible */
+    .container, #reporteRepresentantesInteractivo {
+        max-width: 100% !important;
+        width: 100% !important;
+        overflow: visible !important;
+    }
+
+    /* Convertir la grilla en una tabla para impresión */
+    .reporte-representante {
+        display: table !important;
+        width: 100% !important;
+        border-collapse: collapse;
+        table-layout: fixed;
+        border-color: black;
+    }
+
+    /* Convertir las filas en filas de tabla */
+    .reporte-representante-row,
+    .reporte-representante-header {
+        display: table-row !important;
+    }
+
+    /* Convertir las celdas en celdas de tabla */
+    .reporte-representante-cell {
+        display: table-cell !important;
+        padding: 6px !important;
+        font-size: 12px !important;
+        border: 1px solid #000 !important;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* Estilos específicos para la cabecera al imprimir */
+    .reporte-representante-header .reporte-representante-cell {
+        background-color: #ccc !important;
+        color: #000;
+        print-color-adjust: exact; /* Estándar */
+        -webkit-print-color-adjust: exact; /* Para compatibilidad */
+    }
+
+    /* Evitar corte de filas entre páginas */
+    .reporte-representante-row {
+        page-break-inside: avoid !important;
+    }
+
+    /* Ocultar botones al imprimir */
+    button, .btn {
+        display: none !important;
+    }
+
+    /* Recomendación: forzar impresión en formato horizontal */
+    @page {
+        size: landscape;
+        margin: 1cm;
+    }
+}
