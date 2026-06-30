@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Representante;
+use App\Models\Genero;
+use App\Models\Parentesco;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+class RepresentantesController extends Controller
+{
+    public function index(Request $request)
+    {
+        $vistaActiva = "verRepresentantes";
+        $seccion = "representantes";
+        $ordenarPor = $request->get('ordenarPor', 'cedula');
+        $ordenDireccion = $request->get('ordenDireccion', 'asc');
+        $representantes = Representante::orderBy($ordenarPor, $ordenDireccion)->paginate(7);
+        return view('representantes.listar_representantes', compact('vistaActiva', 'seccion', 'representantes', 'ordenarPor', 'ordenDireccion'));
+    }
+
+    public function create()
+    {
+        $scripts = asset("js/representantes.js");
+        $vistaActiva = "crearRepresentante";
+        $seccion = "representantes";
+        $generos = Genero::all();
+        return view("representantes.crear_representante", compact("scripts", "vistaActiva", "seccion", "generos"));
+    }
+
+    public function store(Request $request)
+    {
+        // 1. Capturar todos los datos
+        $tipo = $request->input('tipo_cedula');
+        $numero = $request->input('numero_cedula');
+
+        // 2. Sin ninguna validación, guardamos el representante directamente (SOLO PARA PRUEBA)
+        //    Esto nos permitirá saber si el error ocurre antes o después de este punto.
+        
+        // Intentar guardar sin validar para ver si el error persiste
+        try {
+            $cedula = $tipo . '-' . $numero;
+            $data = $request->only(['nombres', 'apellidos', 'id_genero', 'fecha_nacimiento', 'lugar_nacimiento', 'correo', 'telefono']);
+            $data['cedula'] = $cedula;
+            Representante::create($data);
+            return redirect()->route('representantes.index')->with('success', 'Representante registrado (sin validación)');
+        } catch (\Exception $e) {
+            // Si falla, mostramos el error en la página
+            return redirect()->back()->with('error', 'Error al guardar: ' . $e->getMessage())->withInput();
+        }
+    }
+
+    public function search(Request $request)
+    {
+        $cedula = $request->get("cedula");
+        if ($cedula) {
+            $representante = Representante::where("cedula", $cedula)->first();
+            if ($representante) {
+                return redirect()->route("representantes.edit", ["cedula" => $cedula]);
+            } else {
+                return redirect()->route("representantes.search")->with("error", "No existe ningún representante con la cédula {$cedula}");
+            }
+        }
+        $seccion = "representantes";
+        $vistaActiva = "buscarRepresentante";
+        return view("representantes.buscar_representante", compact("seccion", "vistaActiva"));
+    }
+
+    public function edit($cedula)
+    {
+        $representante = Representante::where("cedula", $cedula)->first();
+        if (!$representante) {
+            return redirect()->route("representantes.search")->with("error", "No existe ningún representante con la cédula {$cedula}");
+        }
+        $scripts = asset("js/representantes.js");
+        $seccion = "representantes";
+        $vistaActiva = "buscarRepresentante";
+        $representados = DB::table('relacion_alumno_representante')
+            ->join('estudiantes', 'relacion_alumno_representante.cedula_estudiante', '=', 'estudiantes.cedula')
+            ->join('parentescos', 'relacion_alumno_representante.id_parentesco', '=', 'parentescos.id_parentesco')
+            ->where('relacion_alumno_representante.cedula_representante', $cedula)
+            ->select('estudiantes.nombres', 'estudiantes.apellidos', 'estudiantes.cedula', 'estudiantes.id_nacionalidad', 'estudiantes.id_genero', 'estudiantes.activo', 'parentescos.parentesco')
+            ->get();
+        $generos = Genero::all();
+        return view("representantes.editar_representante", compact("scripts", "seccion", "vistaActiva", "representante", "representados", "generos"));
+    }
+
+    public function actualizarInformacionPersonal(Request $request)
+    {
+        // Implementación similar, pero por ahora omitimos para no complicar
+    }
+
+    public function actualizarInformacionAdicional(Request $request)
+    {
+        // Implementación similar
+    }
+}

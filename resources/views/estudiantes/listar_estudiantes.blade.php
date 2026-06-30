@@ -48,7 +48,7 @@
                         <td>{{ $estudiante->cedula }}</td>
                         <td>{{ $estudiante->nombres }} {{ $estudiante->apellidos }}</td>
                         <td>{{ $estudiante->estadoactivo }}</td>
-                        <td>{{ date('Y-m-d', strtotime($estudiante->fecha_registro)) }}</td>
+                        <td>{{ date('d-m-Y', strtotime($estudiante->fecha_registro)) }}</td>
                         <td>
                             <a href="{{route('estudiantes.edit', ['cedula' => $estudiante->cedula])}}" title="Ver Estudiante">
                                 <img src="{{asset('iconos/ver.svg')}}" alt="ver estudiante">
@@ -57,7 +57,6 @@
                     </tr>
                 @endforeach
             </tbody>
-
         </table>
 
         <div class="d-flex justify-content-center">
@@ -66,7 +65,5 @@
 
     </div>
 </div>
-
-
 
 <x-footer />

@@ -56,7 +56,8 @@
                     <div class="d-flex align-items-center">
                         <p class="relleno-azul-claro fw-semibold flex-grow-1">Fecha de <br>Nacimiento</p>
                     </div>
-                    <p class="relleno-gris-claro">{{ $estudiante->fecha_nacimiento }}</p>
+                    {{-- MODIFICADO: se cambió el formato de Y-m-d a d-m-Y --}}
+                    <p class="relleno-gris-claro">{{ \Carbon\Carbon::parse($estudiante->fecha_nacimiento)->format('d-m-Y') }}</p>
                 </div>
                 <div class="grilla1__campos">
                     <div class="d-flex align-items-center">
@@ -84,8 +85,8 @@
                                     <div class="modal-header">
                                         <div class="d-flex flex-column align-items-center flex-grow-1">
                                             <h5 class="modal-title text-center flex-grow-1 titulo mb-0 border-0">Información del Representante</h5>
-                                            <a href="{{route('representantes.edit', ['cedula' => $representante->cedula ])}}" title="Ver Representante">
-                                                <img src="{{asset('iconos/ver.svg')}}" alt="ver Representante">
+                                            <a href="{{ route('representantes.search', ['cedula' => $representante->cedula]) }}" title="Ver Representante">
+                                                <img src="{{ asset('iconos/ver.svg') }}" alt="ver Representante">
                                             </a>
                                         </div>
                                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -143,7 +144,8 @@
                     @else
                         <p class="relleno-gris-claro text-danger fw-semibold">No hay representante vinculado al estudiante</p>
                         <div class="d-flex align-items-center">
-                            <button class="boton2 fs-6 w-100" onclick="asignarRepresentante({{$estudiante->cedula}})">Asignar</button>
+                            <!-- Botón corregido: usa la nueva función y comillas simples -->
+                            <button class="boton2 fs-6 w-100" onclick="redirigirAsignarRepresentante('{{ $estudiante->cedula }}')">Asignar</button>
                         </div>
                     @endif
 
@@ -302,8 +304,6 @@
             <button class="boton w-50" data-bs-toggle="modal" data-bs-target="#editarEstudianteModal">Editar Información</button>
         </div>
         @include('parciales.data_estudiante')
-
-
 
     </div>
 </div>

@@ -231,5 +231,161 @@ class ReportesController extends Controller
         return view ("reportes.representantes_generar", compact("data", "fechaActual", "cantidadEstudiantes", "cantidadRepresentantes", "dataRep", "dataEst", "parentescoSeleccionado", "generoRep", "generoEst"));
     }
 
+        /**
+     * Muestra el formulario para reporte de estudiantes inactivos
+     */
+    public function estudiantesInactivos()
+    {
+        $scripts = asset("js/reportes.js");
+        $vistaActiva = "reportesEstudiantesInactivos";
+        $seccion = "reportes";
 
+        $grados = GradoEstudiante::obtenerGrados();
+        $secciones = GradoEstudiante::obtenerSecciones();
+        $generos = Genero::all();
+
+        return view('reportes.estudiantes_inactivos', compact('scripts', 'vistaActiva', 'seccion', 'grados', 'generos', 'secciones'));
+    }
+
+    /**
+     * Genera el reporte de estudiantes inactivos (activo = 0)
+     */
+    public function genReporteEstudiantesInactivos(Request $request)
+    {
+        $fechaActual = Carbon::now()->format('d-m-Y');
+
+        $data = [
+            "genero" => $request->get("genero", "todos"),
+            "grado"  => $request->get("grado", "todos"),
+            "seccion"=> $request->get("seccion", "todos"),
+            "edad"   => $request->get("edad", "todos"),
+            "edad_inicio" => $request->get("edad_inicio", "todos"),
+            "edad_fin"    => $request->get("edad_fin", "todos")
+        ];
+
+        $query = DB::table("estudiantes")
+            ->leftJoin("grado_estudiante", "estudiantes.cedula", "=", "grado_estudiante.cedula")
+            ->join("generos", "estudiantes.id_genero", "=", "generos.id_genero")
+            ->select(
+                "estudiantes.nombres",
+                "estudiantes.apellidos",
+                "estudiantes.cedula",
+                "grado_estudiante.grado",
+                "grado_estudiante.seccion",
+                "generos.genero",
+                DB::raw('TIMESTAMPDIFF(YEAR, estudiantes.fecha_nacimiento, CURDATE()) as edad'),
+                "estudiantes.fecha_registro"
+            )
+            ->where("estudiantes.activo", 0)
+            ->orderBy("estudiantes.apellidos", "asc")
+            ->orderBy("estudiantes.nombres", "asc");
+
+        if ($data["genero"] !== "todos") {
+            $query->where("estudiantes.id_genero", $data["genero"]);
+        }
+        if ($data["grado"] !== "todos") {
+            $query->where("grado_estudiante.grado", $data["grado"]);
+        }
+        if ($data["seccion"] !== "todos") {
+            $query->where("grado_estudiante.seccion", $data["seccion"]);
+        }
+        if ($data["edad"] !== "todos" && $data["edad_inicio"] !== "todos" && $data["edad_fin"] !== "todos") {
+            $query->havingBetween("edad", [$data["edad_inicio"], $data["edad_fin"]]);
+        }
+
+        $estudiantes = $query->get();
+        $cantidadEstudiantes = $estudiantes->count();
+
+        return view("reportes.estudiantes_inactivos_generar", compact("estudiantes", "cantidadEstudiantes", "data", "fechaActual"));
+    }
+/**
+ * Muestra formulario para reporte de empleados (Directivos + Administrativos + Docentes)
+ */
+public function personalEmpleados()
+{
+    $scripts = asset("js/reportes.js");
+    $vistaActiva = "reportesPersonalEmpleados";
+    $seccion = "reportes";
+
+    $cargos = ['Directivo', 'Administrativo', 'Docente']; // ← orden jerárquico
+    // Comentado departamento (no usado)
+    // $departamentos = \App\Models\Personal::select('departamento')->distinct()->pluck('departamento');
+
+    return view('reportes.personal_empleados', compact('scripts', 'vistaActiva', 'seccion', 'cargos'));
+}
+/**
+ * Genera reporte de empleados (Directivos + Administrativos + Docentes)
+ */
+public function genReportePersonalEmpleados(Request $request)
+{
+    $fechaActual = Carbon::now()->format('d-m-Y');
+    $estado = $request->get('estado', 'todos');
+    $cargo = $request->get('cargo', 'todos');
+    $departamento = $request->get('departamento', 'todos');
+    $edad_rango = $request->get('edad_rango', 'todos');
+    $edad_inicio = $request->get('edad_inicio');
+    $edad_fin = $request->get('edad_fin');
+
+    $query = \App\Models\Personal::whereIn('cargo', ['Administrativo', 'Docente']);
+
+    if ($estado === 'activos') $query->where('activo', 1);
+    elseif ($estado === 'inactivos') $query->where('activo', 0);
+    if ($cargo !== 'todos') $query->where('cargo', $cargo);
+    if ($departamento !== 'todos') $query->where('departamento', $departamento);
+    if ($edad_rango === 'personalizado' && $edad_inicio && $edad_fin) {
+        $fechaInicio = Carbon::now()->subYears($edad_fin)->format('Y-m-d');
+        $fechaFin = Carbon::now()->subYears($edad_inicio)->format('Y-m-d');
+        $query->whereBetween('fecha_nacimiento', [$fechaInicio, $fechaFin]);
+    }
+
+    $personal = $query->orderBy('apellidos')->get();
+    $cantidad = $personal->count();
+
+    return view('reportes.personal_generar', compact('personal', 'cantidad', 'fechaActual', 'estado', 'cargo', 'departamento', 'edad_rango', 'edad_inicio', 'edad_fin'));
+}
+
+/**
+ * Muestra formulario para reporte de obreros
+ */
+public function personalObreros()
+{
+    $scripts = asset("js/reportes.js");
+    $vistaActiva = "reportesPersonalObreros";
+    $seccion = "reportes";
+
+    // $departamentos = \App\Models\Personal::where('cargo', 'Obrero')->select('departamento')->distinct()->pluck('departamento'); // COMENTADO
+
+    // return view('reportes.personal_obreros', compact('scripts', 'vistaActiva', 'seccion', 'departamentos'));
+    return view('reportes.personal_obreros', compact('scripts', 'vistaActiva', 'seccion'));
+}
+
+/**
+ * Genera reporte de obreros
+ */
+public function genReportePersonalObreros(Request $request)
+{
+    $fechaActual = Carbon::now()->format('d-m-Y');
+    $estado = $request->get('estado', 'todos');
+    $departamento = $request->get('departamento', 'todos');
+    $edad_rango = $request->get('edad_rango', 'todos');
+    $edad_inicio = $request->get('edad_inicio');
+    $edad_fin = $request->get('edad_fin');
+
+    $query = \App\Models\Personal::where('cargo', 'Obrero');
+
+    if ($estado === 'activos') $query->where('activo', 1);
+    elseif ($estado === 'inactivos') $query->where('activo', 0);
+    if ($departamento !== 'todos') $query->where('departamento', $departamento);
+    if ($edad_rango === 'personalizado' && $edad_inicio && $edad_fin) {
+        $fechaInicio = Carbon::now()->subYears($edad_fin)->format('Y-m-d');
+        $fechaFin = Carbon::now()->subYears($edad_inicio)->format('Y-m-d');
+        $query->whereBetween('fecha_nacimiento', [$fechaInicio, $fechaFin]);
+    }
+
+    $personal = $query->orderBy('apellidos')->get();
+    $cantidad = $personal->count();
+
+    return view('reportes.personal_generar', compact('personal', 'cantidad', 'fechaActual', 'estado', 'departamento', 'edad_rango', 'edad_inicio', 'edad_fin'));
+}
+    
 }

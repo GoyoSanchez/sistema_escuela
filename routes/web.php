@@ -112,7 +112,7 @@ Route::get('/representantes', [RepresentantesController::class, 'index'])
 
 Route::get('/representantes/crear', [RepresentantesController::class, "create"])
     ->name("representantes.create")
-    ->middleware('auth', LogRouteAccess::class);
+    ->middleware(['auth', LogRouteAccess::class]);
 
 Route::post('/representantes', [RepresentantesController::class, 'store'])
     ->name("representantes.store")
@@ -122,11 +122,12 @@ Route::get("/representantes/editar", [RepresentantesController::class, "search"]
     ->name("representantes.search")
     ->middleware(['auth', LogRouteAccess::class]);
 
-Route::get("/representantes/editar/{cedula}", [RepresentantesController::class, "edit"])
+// Ruta para editar representante (ahora recibe el ID numérico)
+Route::get("/representantes/editar/{id}", [RepresentantesController::class, "edit"])
     ->name("representantes.edit")
     ->middleware(['auth', LogRouteAccess::class]);
 
-Route::put('/representantes/actualizar/informacion-personal', [RepresentantesController::class, "actualizarInformacionPersonal"])
+Route::put('/representantes/actualizar/informacion-personal/{id}', [RepresentantesController::class, "actualizarInformacionPersonal"])
     ->name("representantes.actualizar_info_personal")
     ->middleware('auth');
 
@@ -146,9 +147,16 @@ Route::get('/reportes/estudiantes/generar', [ReportesController::class, 'genRepo
     ->middleware(['auth', LogRouteAccess::class]);
 
 Route::get('/reportes/estudiantes/generar_historico', [ReportesController::class, 'genReporteEstudiantes'])
-    ->name("reportes.estudiantes_generar")
+    ->name("reportes.estudiantes_generar_historico")  // Nombre corregido (no duplicado)
     ->middleware(['auth', LogRouteAccess::class]);
 
+    Route::get('/reportes/estudiantes_inactivos', [ReportesController::class, 'estudiantesInactivos'])
+    ->name('reportes.estudiantes_inactivos')
+    ->middleware(['auth', LogRouteAccess::class]);
+
+Route::get('/reportes/estudiantes_inactivos/generar', [ReportesController::class, 'genReporteEstudiantesInactivos'])
+    ->name('reportes.estudiantes_inactivos_generar')
+    ->middleware(['auth', LogRouteAccess::class]);
 
 Route::get('/reportes/representantes', [ReportesController::class, 'representantes'])
     ->name("reportes.representantes")
@@ -156,6 +164,22 @@ Route::get('/reportes/representantes', [ReportesController::class, 'representant
 
 Route::get('/reportes/representantes/generar', [ReportesController::class, 'genReporterepresentantes'])
     ->name("reportes.representantes_generar")
+    ->middleware(['auth', LogRouteAccess::class]);
+    // Reportes de personal
+Route::get('/reportes/personal/empleados', [App\Http\Controllers\ReportesController::class, 'personalEmpleados'])
+    ->name('reportes.personal_empleados')
+    ->middleware(['auth', LogRouteAccess::class]);
+
+Route::get('/reportes/personal/empleados/generar', [App\Http\Controllers\ReportesController::class, 'genReportePersonalEmpleados'])
+    ->name('reportes.personal_empleados_generar')
+    ->middleware(['auth', LogRouteAccess::class]);
+
+Route::get('/reportes/personal/obreros', [App\Http\Controllers\ReportesController::class, 'personalObreros'])
+    ->name('reportes.personal_obreros')
+    ->middleware(['auth', LogRouteAccess::class]);
+
+Route::get('/reportes/personal/obreros/generar', [App\Http\Controllers\ReportesController::class, 'genReportePersonalObreros'])
+    ->name('reportes.personal_obreros_generar')
     ->middleware(['auth', LogRouteAccess::class]);
 ////////// Fin Rutas Reportes //////////
 
@@ -293,11 +317,89 @@ Route::post('/seguridad/reiniciar_contrasena/{cedula}', [SeguridadController::cl
     ->middleware('auth');
 
 Route::put('/seguridad/actualizar/usuario', [SeguridadController::class, 'actualizarUsuario'])->name('seguridad.actualizar_usuario')->middleware('auth');
+// =============================================================
+// MÓDULO DE CARNETIZACIÓN
+// =============================================================
 
-////////// Fin Rutas Seguridad //////////
+// 1. Rutas para la gestión de carnets
+Route::resource('carnets', App\Http\Controllers\CarnetController::class)->middleware('auth');
 
+Route::get('carnets/estudiante/{id}', [App\Http\Controllers\CarnetController::class, 'generarEstudiante'])->name('carnets.estudiante')->middleware('auth');
+Route::get('carnets/personal/{id}', [App\Http\Controllers\CarnetController::class, 'generarPersonal'])->name('carnets.personal')->middleware('auth');
+Route::get('carnets/{id}/descargar', [App\Http\Controllers\CarnetController::class, 'descargar'])->name('carnets.descargar')->middleware('auth');
+Route::post('carnets/buscar', [App\Http\Controllers\CarnetController::class, 'buscarPorCedula'])->name('carnets.buscar')->middleware('auth');
 
+// Ruta para visualizar carnet (vista previa HTML)
+Route::get('carnets/ver/{id}', [App\Http\Controllers\CarnetController::class, 'ver'])->name('carnets.ver')->middleware('auth');
 
+// ========== NUEVA RUTA PARA GENERAR CARNET CON FOTO ==========
+Route::post('/carnets/generar-con-foto', [App\Http\Controllers\CarnetController::class, 'generarConFoto'])
+    ->name('carnets.generar_con_foto')
+    ->middleware('auth');
+// ==========================================================
+// RUTAS PARA LA GESTIÓN DE PERSONAL (CRUD completo)
+// ==========================================================
+
+// RUTAS PERSONAL POR CARGO (deben ir ANTES del resource)
+Route::get('/personal/obreros', [App\Http\Controllers\PersonalController::class, 'listByCargo'])
+    ->name('personal.obreros')
+    ->defaults('cargo', 'Obrero')
+    ->middleware('auth');
+    // Ruta para listar Directivos
+Route::get('/personal/directivos', [App\Http\Controllers\PersonalController::class, 'listByCargo'])
+    ->name('personal.directivos')
+    ->defaults('cargo', 'Directivo')
+    ->middleware('auth');
+
+Route::get('/personal/administrativos', [App\Http\Controllers\PersonalController::class, 'listByCargo'])
+    ->name('personal.administrativos')
+    ->defaults('cargo', 'Administrativo')
+    ->middleware('auth');
+
+Route::get('/personal/docentes', [App\Http\Controllers\PersonalController::class, 'listByCargo'])
+    ->name('personal.docentes')
+    ->defaults('cargo', 'Docente')
+    ->middleware('auth');
+
+// ========== RUTAS DE BÚSQUEDA (DEBEN IR ANTES DEL RESOURCE) ==========
+Route::get('/personal/buscar', [App\Http\Controllers\PersonalController::class, 'search'])
+    ->name('personal.search')
+    ->middleware('auth');
+
+// RUTA PARA VER PERSONAL (solo lectura) – también debe ir ANTES del resource
+Route::get('personal/ver/{id}', [App\Http\Controllers\PersonalController::class, 'ver'])
+    ->name('personal.ver')
+    ->middleware('auth');
+
+// RUTAS RESOURCE PARA PERSONAL (CRUD estándar) – esto captura show, edit, update, destroy
+Route::resource('personal', App\Http\Controllers\PersonalController::class)
+    ->except(['show']) // Excluimos show porque ya tenemos 'ver' y buscamos evitar conflictos
+    ->middleware('auth');
+
+// ========== RUTA PARA CAMBIAR ESTADO (ACTIVAR/DESACTIVAR) ==========
+Route::put('/personal/cambiar-estado/{id}', [App\Http\Controllers\PersonalController::class, 'cambiarEstado'])
+    ->name('personal.cambiar_estado')
+    ->middleware('auth');
+
+// Rutas AJAX para selectores anidados del módulo Personal
+Route::get('/get-municipios/{id_estado}', [App\Http\Controllers\PersonalController::class, 'getMunicipios'])
+    ->name('get.municipios')
+    ->middleware('auth');
+
+Route::get('/get-parroquias/{id_municipio}', [App\Http\Controllers\PersonalController::class, 'getParroquias'])
+    ->name('get.parroquias')
+    ->middleware('auth');
+
+    // =============================================================
+// MÓDULO DE ESTADÍSTICAS
+// =============================================================
+Route::get('/estadisticas', [App\Http\Controllers\EstadisticasController::class, 'index'])
+    ->name('estadisticas.index')
+    ->middleware(['auth', LogRouteAccess::class]);
+Route::get('/estadisticas/exportar', [App\Http\Controllers\EstadisticasController::class, 'export'])
+    ->name('estadisticas.export')
+    ->middleware(['auth', LogRouteAccess::class]);
+    
 Route::fallback(function () {
     return redirect()
         ->route('home')
@@ -306,4 +408,4 @@ Route::fallback(function () {
             'title' => 'Página no encontrada',
             'message' => 'La dirección a la que intentaste acceder no existe.',
         ]);
-});
+}); 

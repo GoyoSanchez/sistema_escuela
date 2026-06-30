@@ -8,7 +8,8 @@ $(document).ready(function () {
         $("#loginForm").on("submit", function (e) {
             e.preventDefault();
 
-            let url = "/login";
+            // Obtener la URL del formulario (atributo action) o usar variable global
+            let url = $(this).attr('action') || (typeof loginUrl !== 'undefined' ? loginUrl : '/login');
 
             let data = {
                 cedula: $("#cedula").val(),
@@ -78,9 +79,10 @@ function iniciarSesion(data, url) {
         data: data,
         success: function (response) {
             if (response.status === "success") {
-                window.location.href = "/inicio";
+                // Redirigir a la URL correcta (con la subcarpeta)
+                window.location.href = "/sistema_escuela/public/inicio";
             } else if (response.status === "primera_vez") {
-                window.location.href = "/login/completar-configuracion";
+                window.location.href = "/sistema_escuela/public/login/completar-configuracion";
             } else {
                 alertaFallaLogin(response.mensaje);
             }
@@ -258,18 +260,13 @@ function guardarRespuestasYPassword() {
     const newPassword = document.getElementById('newPassword').value.trim();
     const confirmPassword = document.getElementById('confirmPassword').value.trim();
 
-    // Llamamos a la función para validar la contraseña FRONTEND
-    // if (!validarContraseñaFrontEnd(newPassword, confirmPassword)) {
-    //     return; // Si la validación falló, detenemos la función aquí
-    // }
-
     // Agregar la contraseña al objeto data
     data.newPassword = newPassword;
     data.newPassword_confirmation = confirmPassword;
     data._token = $('meta[name="csrf-token"]').attr("content");
 
     // Definir la URL de destino
-    let url = "/login/completar-configuracion";
+    let url = "/sistema_escuela/public/login/completar-configuracion";
 
     // Enviar los datos por AJAX utilizando la función iniciarSesion
     iniciarSesion(data, url);
@@ -360,16 +357,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const newPassword = document.getElementById('new_password').value.trim();
             const confirmPassword = document.getElementById('new_password_confirmation').value.trim();
 
-            // Llamamos a la función para validar la contraseña FRONTEND
-            // if (!validarContraseñaFrontEnd(newPassword, confirmPassword)) {
-            //     return; // Si la validación falló, detenemos la función aquí
-            // }
-
-            // if (newPassword !== confirmPassword) {
-            //     authMostrarError('Las contraseñas no coinciden.');
-            //     return;
-            // }
-
             try {
                 const response = await fetch('/api/reset-password', {
                     method: 'POST',
@@ -389,7 +376,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 if (response.ok) {
                     authMostrarExito('¡Éxito!', 'Contraseña actualizada correctamente.', function() {
-                        window.location.href = '/login';
+                        window.location.href = '/sistema_escuela/public/login';
                     });
                 } else {
                     if (data.errors) {

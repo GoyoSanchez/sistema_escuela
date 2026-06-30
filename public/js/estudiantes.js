@@ -1,346 +1,305 @@
+// ==========================================================
+// CONFIGURACIÓN CSRF GLOBAL PARA TODAS LAS PETICIONES AJAX
+// ==========================================================
+$.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+});
+
 $(document).ready(function () {
 
-    // Vista Formulario Crear Estudiante
+    // =================== VISTA CREAR ESTUDIANTE ===================
     if (document.getElementById("registroEstudianteForm")) {
 
+        // Expresiones regulares para validaciones de cliente
         let regexCampoRequerido = /.+/;
-        let regexCedula = /^([1-9][0-9]{2}[1-9][0-9]{5,8}|[1-9][0-9]{7,8})$/; // Misma regex que se usa en el modelo Estudiante
-        let regexNombresApellidos = /^[A-Za-zÁáÉéÍíÓóÚúÑñ ]+$/; // Misma regex que se usa en el modelo Estudiante
-        let regexTallas = /^[A-Za-z]{1,20}$|^\d{1,20}$/; // Misma regex que se usa en el modelo Talla
+        let regexNumeroCedula = /^[0-9]{7,8}$/;
+        let regexNombresApellidos = /^[A-Za-zÁáÉéÍíÓóÚúÑñ ]+$/;
 
+        // ------------------- AVANZAR PRIMERA SECCIÓN -------------------
         $("#avanzarDatosPersonales").on("click", function () {
+            let isValid = true;
 
-            let isValid = true; //Bandera para verificar si todos los campos son validos
-    
-            // Validar Nacionalidad
-            if (!validarSelect($("#nacionalidad"), "Debe seleccionar una nacionalidad.")) isValid = false;
-    
-            // Validar Cédula
-            // Validar campo vacío
-            if (!validarTexto($("#cedula"), regexCampoRequerido, "Debe ingresar la cédula.")) {
+            // Validar Tipo de cédula (select)
+            let tipoCedula = $("#tipo_cedula").val();
+            if (!tipoCedula) {
+                mostrarError($("#tipo_cedula"), "Debe seleccionar el tipo de cédula.");
                 isValid = false;
-            // Validación de formato
-            } else if (!validarTexto($("#cedula"), regexCedula, "El Formato de la Cédula no es Válido")) {
-                isValid = false;
+            } else {
+                limpiarError($("#tipo_cedula"));
             }
-    
+
+            // Validar Número de cédula
+            let numeroCedula = $("#numero_cedula").val();
+            if (!numeroCedula) {
+                mostrarError($("#numero_cedula"), "Debe ingresar el número de cédula.");
+                isValid = false;
+            } else if (!regexNumeroCedula.test(numeroCedula)) {
+                mostrarError($("#numero_cedula"), "La cédula debe tener 7 u 8 dígitos numéricos.");
+                isValid = false;
+            } else {
+                limpiarError($("#numero_cedula"));
+            }
+
             // Validar Nombres
-            // Validar campo vacío
-            if (!validarTexto($("#nombres"), regexCampoRequerido, "Debe ingresar los nombres.")) {
-                isValid = false;
-            // Validación de formato
-            } else if (!validarTexto($("#nombres"), regexNombresApellidos, "El Formato del Nombre no es Válido")) {
-                isValid = false;
-            }
-    
+            if (!validarTexto($("#nombres"), regexCampoRequerido, "Debe ingresar los nombres.")) isValid = false;
+            else if (!validarTexto($("#nombres"), regexNombresApellidos, "Formato de nombre no válido.")) isValid = false;
+
             // Validar Apellidos
-            // Validación de campo vacío
-            if (!validarTexto($("#apellidos"), regexCampoRequerido, "Debe ingresar los apellidos.")) {
-                isValid = false;
-            // Validación de formato
-            } else if (!validarTexto($("#apellidos"), regexNombresApellidos, "El Formato del Apellido no es Válido")) {
-                isValid = false;
-            }
-    
+            if (!validarTexto($("#apellidos"), regexCampoRequerido, "Debe ingresar los apellidos.")) isValid = false;
+            else if (!validarTexto($("#apellidos"), regexNombresApellidos, "Formato de apellido no válido.")) isValid = false;
+
             // Validar Género
             if (!validarSelect($("#genero"), "Debe seleccionar un género.")) isValid = false;
-    
-            // Validar Fecha de Nacimiento
-            if (!validarTexto($("#fecha_nacimiento"), regexCampoRequerido, "Debe ingresar una fecha de nacimiento.")) {
-                isValid = false;
-            } else if (!validarFechaNacimiento($("#fecha_nacimiento"), "Fecha no admitida (la edad debe estar entre 5 a 12 años)")) {
-                isValid = false;
-            }
-    
-            // Validar Lugar de Nacimiento
+
+            // Validar Fecha de nacimiento
+            if (!validarTexto($("#fecha_nacimiento"), regexCampoRequerido, "Debe ingresar una fecha de nacimiento.")) isValid = false;
+
+            // Validar Lugar de nacimiento
             if (!validarTexto($("#lugar_nacimiento"), regexCampoRequerido, "Debe ingresar un lugar de nacimiento.")) isValid = false;
 
-            // Si todo es válido avanzar a la siguiente sección del formulario
             if (isValid) {
-                const seccion = $("#datosPersonalesForm");
-                avanzar(seccion);
+                avanzar($("#datosPersonalesForm"));
             }
         });
 
-
+        // ------------------- AVANZAR SEGUNDA SECCIÓN -------------------
         $("#avanzarInformacionEstudio").on("click", function () {
+            let isValid = true;
 
-            let isValid2 = true; //Bandera para verificar si todos los campos son validos
-    
-            // Validar Grado
-            if (!validarSelect($("#grado"), "Debe seleccionar el Grado a Estudiar.")) isValid2 = false;
+            if (!validarSelect($("#grado"), "Debe seleccionar el grado.")) isValid = false;
+            if (!validarSelect($("#seccion"), "Debe seleccionar la sección.")) isValid = false;
+            if (!validarSelect($("#escolaridad"), "Debe seleccionar la escolaridad.")) isValid = false;
 
-            // Validar Seccion
-            if (!validarSelect($("#seccion"), "Debe seleccionar la Sección.")) isValid2 = false;
-
-            // Validar Género
-            if (!validarSelect($("#escolaridad"), "Debe seleccionar la Escolaridad")) isValid2 = false;
-
-            // Si todo es válido avanzar a la siguiente sección del formulario
-            if (isValid2) {
-                const seccion = $("#informacionEstudioForm");
-                avanzar(seccion);
+            if (isValid) {
+                avanzar($("#informacionEstudioForm"));
             }
         });
 
-
+        // ------------------- ENVÍO DEL FORMULARIO (AJAX) -------------------
         $("#registroEstudianteForm").on("submit", function (e) {
             e.preventDefault();
 
-            let isValid3 = true; //Bandera para verificar si todos los campos son validos
-    
-            // Validar camisa
-            if (!validarTexto($("#camisa"), regexTallas, "El Formato de la Camisa no es válido")) isValid3 = false;
-    
-            // Validar pantalon
-            if (!validarTexto($("#pantalon"), regexTallas, "El formato del Pantalón no es válido")) isValid3 = false;
-    
-            // Validar zapatos
-            if (!validarTexto($("#zapatos"), regexTallas, "El formato de los Zapatos no es válido")) isValid3 = false;
+            let isValid = true;
+            // Las tallas son opcionales, no se validan estrictamente
 
-            if (isValid3) {
-
+            if (isValid) {
                 let data = {
-                    // Datos personales
+                    tipo_cedula: $("#tipo_cedula").val(),
+                    numero_cedula: $("#numero_cedula").val(),
                     nombres: $("#nombres").val(),
                     apellidos: $("#apellidos").val(),
-                    cedula: $("#cedula").val(),
                     id_genero: $("#genero").val(),
-                    id_nacionalidad: $("#nacionalidad").val(),
                     fecha_nacimiento: $("#fecha_nacimiento").val(),
                     lugar_nacimiento: $("#lugar_nacimiento").val(),
-                    activo: 1,
-
-                    // Datos de estudio
                     grado: $("#grado").val(),
                     seccion: $("#seccion").val(),
                     escolaridad: $("#escolaridad").val(),
-
-                    // Datos adicionales
                     camisa: $("#camisa").val(),
                     pantalon: $("#pantalon").val(),
                     zapatos: $("#zapatos").val(),
-
-                    _token: $('meta[name="csrf-token"]').attr("content"),
+                    foto: $("#foto")[0]?.files[0],
+                    _token: $('meta[name="csrf-token"]').attr("content")
                 };
 
-                let campos = validarCampos(data);
-
-                if (campos) {
+                if (typeof url !== 'undefined') {
                     enviarDatosRegistro(data, url);
+                } else {
+                    Swal.fire({
+                        icon: "error",
+                        title: "Error de configuración",
+                        text: "No se encontró la URL para guardar. Contacte al administrador."
+                    });
                 }
             }
         });
 
-        // Eventos para limpiar mensajes de errores en tiempo real
-        // Inputs de texto
-        $(".input-control, .textarea-control").on("input", function () {
+        // Limpiar errores al cambiar inputs
+        $(".input-control, .textarea-control, select").on("input change", function () {
             limpiarError($(this));
-        });
-
-        // Selects
-        $("select").on("change", function () {
-            limpiarError($(this));
-        });
-
-
-    // Vista editar estudiante
-    } else if (document.getElementById("actualizarDataEstudiante")) {
-        $("form").on("submit", function (e) {
-            e.preventDefault();
-
-            let url;
-            let data = {};
-            let formId = $(this).attr("id");
-            let actualizacion = 1;
-
-            switch (formId) {
-                case "actualizarDataPersonal":
-                    url = "/estudiantes/actualizar/informacion-personal";
-                    data = {
-                        id_estudiante: $("#id_estudiante").val(),
-                        id_nacionalidad: $("#nacionalidad").val(),
-                        cedula: $("#cedula").val(),
-                        nombres: $("#nombres").val(),
-                        apellidos: $("#apellidos").val(),
-                        id_genero: $("#genero").val(),
-                        fecha_nacimiento: $("#fecha_nacimiento").val(),
-                        lugar_nacimiento: $("#lugar_nacimiento").val(),
-                        _token: $('meta[name="csrf-token"]').attr("content"),
-                    };
-                    break;
-
-                case "actualizarDataEstudio":
-                    url = "/estudiantes/actualizar/informacion-estudio";
-                    data = {
-                        cedula: $("#cedula").val(),
-                        grado: $("#grado").val(),
-                        seccion: $("#seccion").val(),
-                        escolaridad: $("#escolaridad").val(),
-                        _token: $('meta[name="csrf-token"]').attr("content"),
-                    };
-                    break;
-
-                case "asignarGrado":
-                    actualizacion = 0;
-                    url = "/estudiantes/actualizar/asignar-grado";
-                    data = {
-                        cedula: $("#cedula").val(),
-                        grado: $("#grado").val(),
-                        seccion: $("#seccion").val(),
-                        escolaridad: $("#escolaridad").val(),
-                        _token: $('meta[name="csrf-token"]').attr("content"),
-                    };
-                    break;
-
-                case "actualizarDataAdicional":
-                    url = "/estudiantes/actualizar/informacion-adicional";
-                    data = {
-                        cedula: $("#cedula").val(),
-                        camisa: $("#camisa").val(),
-                        pantalon: $("#pantalon").val(),
-                        zapatos: $("#zapatos").val(),
-                        _token: $('meta[name="csrf-token"]').attr("content"),
-                    };
-                    break;
-
-                default:
-                    return;
-            }
-
-            let campos = validarCampos(data);
-
-            if (actualizacion == 1) {
-                if (campos) {
-                    enviarDatosActualizar(data, url, data.cedula, "Estudiante");
-                }
-            } else if (actualizacion == 0) {
-                asignarGrado(data, url, data.cedula, "Estudiante");
-            }
-
         });
     }
 });
 
-function buscarEstudiante(evento) {
-    evento.preventDefault();
-    let cedula = document.getElementById("cedula").value;
+// =================== FUNCIONES AUXILIARES ===================
 
-    if (cedula == "") {
-        return Swal.fire({
-            icon: "error",
-            title: "Error",
-            text: "Por favor Ingrese una Cédula",
-        });
+function validarSelect($select, mensaje) {
+    if (!$select.val()) {
+        mostrarError($select, mensaje);
+        return false;
     }
+    limpiarError($select);
+    return true;
+}
 
-    // encodeUriComponent formatea la cédula para que pueda ser pasada a la url en caso de tener caracteres no permitidos
-    let url = "/estudiantes/editar/" + encodeURIComponent(cedula);
+function validarTexto($input, regex, mensaje) {
+    if ($input.length === 0) {
+        console.warn("Elemento no encontrado:", $input.selector);
+        return false;
+    }
+    let valor = $input.val();
+    if (!valor) {
+        mostrarError($input, mensaje);
+        return false;
+    }
+    if (!regex.test(valor)) {
+        mostrarError($input, mensaje);
+        return false;
+    }
+    limpiarError($input);
+    return true;
+}
+
+function mostrarError($elemento, mensaje) {
+    $elemento.addClass("error");
+    let $error = $elemento.parent().find(".error-message");
+    if ($error.length === 0) {
+        $elemento.after('<div class="error-message text-danger small mt-1">' + mensaje + '</div>');
+    } else {
+        $error.text(mensaje);
+    }
+}
+
+function limpiarError($elemento) {
+    $elemento.removeClass("error");
+    $elemento.parent().find(".error-message").remove();
+}
+
+function avanzar($seccion) {
+    $seccion.addClass("ocultar").removeClass("mostrar");
+    $seccion.next().addClass("mostrar").removeClass("ocultar");
+}
+
+function regresar($boton) {
+    let $fieldset = $boton.closest("fieldset");
+    $fieldset.addClass("ocultar").removeClass("mostrar");
+    $fieldset.prev().addClass("mostrar").removeClass("ocultar");
+}
+
+function enviarDatosRegistro(data, url) {
+    let formData = new FormData();
+    for (let key in data) {
+        if (data.hasOwnProperty(key) && data[key] !== undefined && data[key] !== null) {
+            formData.append(key, data[key]);
+        }
+    }
 
     $.ajax({
         url: url,
-        method: "GET",
+        type: "POST",
+        data: formData,
+        contentType: false,
+        processData: false,
+        headers: { 'X-CSRF-TOKEN': data._token },
         success: function (response) {
-            if (response.status == "error") {
+            if (response.status === "success") {
+                Swal.fire({
+                    icon: "success",
+                    title: "Registro exitoso",
+                    text: response.mensaje,
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.location.href = "/estudiantes";
+                });
+            } else {
                 Swal.fire({
                     icon: "error",
-                    title: "Oops...",
-                    text: response.mensaje,
+                    title: "Error",
+                    text: response.mensaje || "Ha ocurrido un error."
                 });
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
-        },
+            if (xhr.status === 422) {
+                let errors = xhr.responseJSON.errors;
+                let mensajes = Object.values(errors).flat().join("\n");
+                Swal.fire({
+                    icon: "error",
+                    title: "Errores de validación",
+                    text: mensajes
+                });
+            } else {
+                Swal.fire({
+                    icon: "error",
+                    title: "Oops...",
+                    text: "Ha ocurrido un error inesperado. Contacte al administrador."
+                });
+            }
+        }
     });
 }
 
-// Función que se activa en editar estudiante cuando se da de baja un estudiante
-async function desincorporarEstudiante() {
-
-    const data = {
-        cedula : $("#cedula").val(),
-        grado : $("#grado").val(),
-        seccion : $("#seccion").val(),
-        _method : 'DELETE',
-        _token: $('meta[name="csrf-token"]').attr("content"),
+// ==========================================================
+// FUNCIÓN GLOBAL PARA DESINCORPORAR ESTUDIANTE
+// ==========================================================
+window.desincorporarEstudiante = function() {
+    const cedulaInput = document.getElementById('cedula_estudiante');
+    const idInput = document.getElementById('id_estudiante');
+    
+    if (!cedulaInput && !idInput) {
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: 'No se pudo identificar al estudiante.'
+        });
+        return;
     }
-
-    // Espera que el usuario confirme o cancele la alerta
-    const decision = await Swal.fire({
-        icon: "warning",
-        title: "¿Desea desincorporar al estudiante?",
-        text: "Al desincorporar al estudiante, su estado cambiará a 'Inactivo' y se guardará registro de que formó parte del año escolar actual.",
+    
+    const cedula = cedulaInput ? cedulaInput.value : '';
+    const idEstudiante = idInput ? idInput.value : '';
+    
+    Swal.fire({
+        title: '¿Estás seguro?',
+        text: "El estudiante quedará inactivo. Podrá reactivarse asignándole un grado nuevamente.",
+        icon: 'warning',
         showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
         confirmButtonText: 'Sí, desincorporar',
-        cancelButtonText: 'No, cancelar'
-    });
-
-    if (decision.isConfirmed) {
-        // Si el usuario confirma seguimos con la petición AJAX
-        try {
-            const response = await $.ajax({
-                url: "/estudiantes/actualizar/desincorporar",
-                type: "POST",
-                data: data,
-            });
-
-            if (response.status === "error") {
-                alertaError(response.mensaje);
-            } else {
-                alertaExitoActualizarData(response.mensaje, data.cedula, "Estudiante");
-            }
-        } catch (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '/estudiantes/actualizar/desincorporar',
+                type: 'DELETE',
+                data: {
+                    cedula: cedula,
+                    id_estudiante: idEstudiante,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(response) {
+                    if (response.status === 'success') {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Desincorporado',
+                            text: response.mensaje,
+                            timer: 2000,
+                            showConfirmButton: false
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: response.mensaje || 'Ocurrió un error'
+                        });
+                    }
+                },
+                error: function(xhr) {
+                    let errorMsg = 'Ha ocurrido un error inesperado';
+                    if (xhr.responseJSON && xhr.responseJSON.mensaje) {
+                        errorMsg = xhr.responseJSON.mensaje;
+                    }
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: errorMsg
+                    });
+                }
             });
         }
-    }
-}
-
-
-/////////////// Inicio funciones para el formulario de registro de estudiante ///////////////
-
-// Función para mostrar el error
-function mostrarError(elemento, mensaje) {
-    elemento.css("border", "2px solid red"); // Cambiar el borde a rojo
-    if (elemento.next(".mensaje-error").length === 0) {
-        elemento.after(`<small class="mensaje-error text-danger">${mensaje}</small>`); // Añadir mensaje de error
-    }
-}
-
-// Función para limpiar el error
-function limpiarError(elemento) {
-    elemento.css("border", ""); // Quitar el borde rojo
-    elemento.next(".mensaje-error").remove(); // Eliminar el mensaje de error
-}
-
-/////////////// Fin funciones para el formulario de registro de estudiante ///////////////
-
-
-
-
-
-function asignarRepresentante(cedulaEstudiante) {
-    return (window.location.href = `/generales/asignar_representante?cedula_estudiante=${cedulaEstudiante}`);
-}
-
-function mostrarGrados() {
-    let formulario = document.getElementById("asignarGrado");
-
-    if (formulario.classList.contains("d-none")) {
-        formulario.classList.remove("d-none");
-        formulario.classList.add("d-block");
-    } else {
-        formulario.classList.remove("d-block");
-        formulario.classList.add("d-none");
-    }
-}
+    });
+};

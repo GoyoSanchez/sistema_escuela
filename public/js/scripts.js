@@ -327,12 +327,17 @@ function enviarDatosRegistro(data, url) {
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
+            console.error(xhr.responseText);
+            let errorMsg = "Ha ocurrido un error al enviar los datos";
+            if (xhr.responseJSON) {
+                if (xhr.responseJSON.errors) {
+                    const primerError = Object.values(xhr.responseJSON.errors)[0][0];
+                    errorMsg = primerError;
+                } else if (xhr.responseJSON.mensaje) {
+                    errorMsg = xhr.responseJSON.mensaje;
+                }
+            }
+            alertaError(errorMsg);
         },
     });
 }
@@ -376,12 +381,17 @@ function enviarDatosActualizar(data, url, cedula, tipoPersona) {
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
+            console.error(xhr.responseText);
+            let errorMsg = "Ha ocurrido un error al enviar los datos";
+            if (xhr.responseJSON) {
+                if (xhr.responseJSON.errors) {
+                    const primerError = Object.values(xhr.responseJSON.errors)[0][0];
+                    errorMsg = primerError;
+                } else if (xhr.responseJSON.mensaje) {
+                    errorMsg = xhr.responseJSON.mensaje;
+                }
+            }
+            alertaError(errorMsg);
         },
     });
 }
@@ -400,12 +410,17 @@ function asignarGrado(data, url, cedula, tipoPersona) {
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
+            console.error(xhr.responseText);
+            let errorMsg = "Ha ocurrido un error al enviar los datos";
+            if (xhr.responseJSON) {
+                if (xhr.responseJSON.errors) {
+                    const primerError = Object.values(xhr.responseJSON.errors)[0][0];
+                    errorMsg = primerError;
+                } else if (xhr.responseJSON.mensaje) {
+                    errorMsg = xhr.responseJSON.mensaje;
+                }
+            }
+            alertaError(errorMsg);
         },
     });
 }
@@ -422,8 +437,13 @@ function verificarRepresentado(data, url) {
                 asignarRepresentante(data);
             }
         },
-        error: function () {
-            alert("Ocurrió un error al verificar la relación.");
+        error: function (xhr) {
+            console.error(xhr.responseText);
+            let errorMsg = "Ocurrió un error al verificar la relación.";
+            if (xhr.responseJSON && xhr.responseJSON.mensaje) {
+                errorMsg = xhr.responseJSON.mensaje;
+            }
+            alertaError(errorMsg);
         }
     });
 }
@@ -466,12 +486,17 @@ function asignarRepresentante (data) {
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
+            console.error(xhr.responseText);
+            let errorMsg = "Ha ocurrido un error al enviar los datos";
+            if (xhr.responseJSON) {
+                if (xhr.responseJSON.errors) {
+                    const primerError = Object.values(xhr.responseJSON.errors)[0][0];
+                    errorMsg = primerError;
+                } else if (xhr.responseJSON.mensaje) {
+                    errorMsg = xhr.responseJSON.mensaje;
+                }
+            }
+            alertaError(errorMsg);
         },
     })
 }
@@ -489,12 +514,17 @@ function finalizarAnioEscolar (data, url) {
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
+            console.error(xhr.responseText);
+            let errorMsg = "Ha ocurrido un error al enviar los datos";
+            if (xhr.responseJSON) {
+                if (xhr.responseJSON.errors) {
+                    const primerError = Object.values(xhr.responseJSON.errors)[0][0];
+                    errorMsg = primerError;
+                } else if (xhr.responseJSON.mensaje) {
+                    errorMsg = xhr.responseJSON.mensaje;
+                }
+            }
+            alertaError(errorMsg);
         },
     })
 }
@@ -727,4 +757,13 @@ function iconoContrasena(toggleSelector){
 
         input.focus();
     });
+}
+
+// ==========================================================
+// Función para redirigir al formulario de asignar representante
+// (agregada para solucionar el error "V is not defined")
+// ==========================================================
+function redirigirAsignarRepresentante(cedulaEstudiante) {
+    if (!cedulaEstudiante) return;
+    window.location.href = `/generales/asignar_representante?cedula_estudiante=${encodeURIComponent(cedulaEstudiante)}`;
 }

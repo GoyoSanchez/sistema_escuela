@@ -19,13 +19,13 @@ class RolUsuarioSeeder extends Seeder
         $rol1->save();
 
         $rol2 = new Role;
-        $rol2->nombre = 'Secretaria';
+        $rol2->nombre = 'Secretario';
         $rol2->save();
 
         // Usuario administrador
         $usuario1 = new User;
-        $usuario1->name = 'Daniel Paz';
-        $usuario1->cedula = '29886103';
+        $usuario1->name = 'Administrador';
+        $usuario1->cedula = '12345678';
         $usuario1->password = '1234';
         $usuario1->id_rol = '1';
         $usuario1->activo = true;

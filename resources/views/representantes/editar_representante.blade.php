@@ -1,202 +1,119 @@
+{{-- ========================================================= --}}
+{{-- VISTA: representantes/editar_representante.blade.php    --}}
+{{-- PROPÓSITO: Formulario de edición de representante        --}}
+{{-- ========================================================= --}}
+
 <x-header />
+
 <x-dashboard>
     <x-slot name="seccion">{{ $seccion }}</x-slot>
     <x-slot name="vistaActiva">{{ $vistaActiva }}</x-slot>
 </x-dashboard>
 
 <x-titulos>
-    <x-slot name="titulo">Ver Representante</x-slot>
-    <x-slot name="modulo">Representantes / Buscar Representante</x-slot>
+    <x-slot name="titulo">Editar Representante</x-slot>
+    <x-slot name="modulo">Representantes / Editar Representante</x-slot>
 </x-titulos>
 
 <div class="contenedor">
     <div class="main">
+        <form action="{{ route('representantes.actualizar_info_personal', $representante->id_representante) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
 
-        <section class="mb-6">
-            <h2 class="titulo">Información Personal</h2>
-
-            <div class="grilla1">
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Nacionalidad</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->nacionalidad }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Cédula</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->cedula }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Nombres</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->nombres }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Apellidos</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->apellidos }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Género</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->genero }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Edad</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->edad }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Fecha de <br>Nacimiento</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->fecha_nacimiento }}</p>
-                </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Lugar de <br>Nacimiento</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->lugar_nacimiento }}</p>
-                </div>
-
-            </div>
-        </section>
-
-        <section class="mb-6">
-            <h2 class="titulo">Representados</h2>
-            @if (count($representados) >= 1)
-                <div class="mt-3 d-flex justify-content-center w-50 mx-auto">
-                    <button class="boton2 w-75 fs-6" data-bs-toggle="modal" data-bs-target="#representados">
-                        Ver Representados
-                    </button>
-                </div>
-                <!-------------- Representados -------------->
-                <div class="modal fade modal-lg" id="representados">
-                    <div class="modal-dialog">
-                        <div class="modal-content">
-                            <div class="modal-header">
-                                <h5 class="modal-title text-center flex-grow-1 titulo mb-0 border-0">
-                                    Representados
-                                </h5>
-                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button> <!--Icono X -->
-                            </div>
-                            <div class="modal-body">
-                                @foreach ($representados as $representado)
-                                <div class="mb-5 mt-3">
-
-                                    <div class="d-flex flex-column align-items-center">
-                                        <h3>
-                                            {{$representado->nombres}} {{$representado->apellidos}}
-                                        </h3>
-                                        <a href="{{route('estudiantes.edit', ['cedula' => $representado->cedula ])}}" title="Ver Estudiante">
-                                            <img src="{{asset('iconos/ver.svg')}}" alt="ver estudiante">
-                                        </a>
-                                    </div>
-                                    
-                                    <hr class="separador mb-3">
-
-                                    <div class="grilla1">
-                                        <div class="grilla1__campos">
-                                            <div class="d-flex align-items-center">
-                                                <p class="relleno-azul-claro fw-semibold flex-grow-1">Nacionalidad</p>
-                                            </div>
-                                            <p class="relleno-gris-claro">
-                                                {{ \App\Models\Nacionalidad::nombreNacionalidad($representado->id_nacionalidad) }}
-                                            </p>
-                                        </div>
-                                        <div class="grilla1__campos">
-                                            <div class="d-flex align-items-center">
-                                                <p class="relleno-azul-claro fw-semibold flex-grow-1">Cédula</p>
-                                            </div>
-                                            <p class="relleno-gris-claro">{{ $representado->cedula }}</p>
-                                        </div>
-                                        <div class="grilla1__campos">
-                                            <div class="d-flex align-items-center">
-                                                <p class="relleno-azul-claro fw-semibold flex-grow-1">Género</p>
-                                            </div>
-                                            <p class="relleno-gris-claro">{{ \App\Models\Genero::nombreGenero($representado->id_genero) }}</p>
-                                        </div>
-                                        <div class="grilla1__campos">
-                                            <div class="d-flex align-items-center">
-                                                <p class="relleno-azul-claro fw-semibold flex-grow-1">
-                                                    Parentesco
-                                                </p>
-                                            </div>
-                                            <p class="relleno-gris-claro">{{$representado->parentesco}}</p>
-                                        </div>
-                                            <div class="grilla1__campos">
-                                                <div class="d-flex align-items-center">
-                                                    <p class="relleno-azul-claro fw-semibold flex-grow-1">
-                                                        Estado
-                                                    </p>
-                                                </div>
-                                                <p class="relleno-gris-claro">
-                                                    @if ($representado->activo == 1)
-                                                        Activo
-                                                    @else
-                                                        Inactivo
-                                                    @endif
-                                                </p>
-                                            </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            </div>
-                            <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                    Cerrar
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div> <!-------------- Fin Representados -------------->
-            @else
-                <div class="row">
-                    <div class="col-md-7 d-flex align-items-center">
-                        <p class="relleno-gris-claro text-danger fw-semibold">No hay estudiantes asignados a este representante</p>
-                    </div>
-                    <div class="d-flex justify-content-center col-md-5">
-                        <button class="boton2 w-100" onclick="asignarRepresentado({{$representante->cedula}})">
-                            Asignar Estudiante
-                        </button>
-                    </div>
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
             @endif
-        </section>
 
-        <section class="mb-6">
-            <h2 class="titulo">Información Adicional</h2>
-
-            <div class="grilla1">
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Correo</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->correo }}</p>
+            {{-- CÉDULA: tipo + número --}}
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label for="tipo_cedula">Tipo de cédula</label>
+                    <select name="tipo_cedula" id="tipo_cedula" class="form-control" required>
+                        <option value="" disabled>Seleccione</option>
+                        <option value="V" {{ substr($representante->cedula, 0, 1) == 'V' ? 'selected' : '' }}>V (Venezolano)</option>
+                        <option value="E" {{ substr($representante->cedula, 0, 1) == 'E' ? 'selected' : '' }}>E (Extranjero)</option>
+                    </select>
                 </div>
-                <div class="grilla1__campos">
-                    <div class="d-flex align-items-center">
-                        <p class="relleno-azul-claro fw-semibold flex-grow-1">Número de<br>Teléfono</p>
-                    </div>
-                    <p class="relleno-gris-claro">{{ $representante->telefono }}</p>
+                <div class="col-md-9">
+                    <label for="numero_cedula">Número de cédula (7 u 8 dígitos)</label>
+                    <input type="text" 
+                           name="numero_cedula" 
+                           id="numero_cedula"
+                           class="form-control" 
+                           value="{{ preg_replace('/[^0-9]/', '', $representante->cedula) }}"
+                           maxlength="8"
+                           inputmode="numeric"
+                           pattern="\d{7,8}"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,8);"
+                           required>
+                    <small class="text-muted">Ejemplo: 1234567 (7 dígitos) o 12345678 (8 dígitos). Solo números.</small>
                 </div>
-
             </div>
-        </section>
 
-        <div class="d-flex justify-content-center mt-3">
-            <button class="boton w-50" data-bs-toggle="modal" data-bs-target="#editarRepresentanteModal">Editar Información</button>
-        </div>
-        @include('parciales.data_representante')
+            {{-- DATOS PERSONALES --}}
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label for="id_genero">Género</label>
+                    <select name="id_genero" id="id_genero" class="form-control" required>
+                        <option value="" disabled>Seleccione</option>
+                        @foreach ($generos as $genero)
+                            <option value="{{ $genero->id_genero }}" {{ $genero->id_genero == $representante->id_genero ? 'selected' : '' }}>{{ $genero->genero }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                    <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" class="form-control" value="{{ $representante->fecha_nacimiento }}" required>
+                </div>
+                <div class="col-md-4">
+                    <label for="lugar_nacimiento">Lugar de nacimiento</label>
+                    <input type="text" name="lugar_nacimiento" id="lugar_nacimiento" class="form-control" value="{{ $representante->lugar_nacimiento }}" required>
+                </div>
+            </div>
 
+            {{-- NOMBRES Y APELLIDOS --}}
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="nombres">Nombres</label>
+                    <input type="text" name="nombres" id="nombres" class="form-control" value="{{ $representante->nombres }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" name="apellidos" id="apellidos" class="form-control" value="{{ $representante->apellidos }}" required>
+                </div>
+            </div>
 
+            {{-- CORREO Y TELÉFONO --}}
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" name="correo" id="correo" class="form-control" value="{{ $representante->correo }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" name="telefono" id="telefono" class="form-control" value="{{ $representante->telefono }}" required>
+                </div>
+            </div>
 
+            {{-- Foto opcional --}}
+            <div class="form-group mb-4">
+                <label for="foto">Fotografía (opcional)</label>
+                <input type="file" name="foto" class="form-control-file" accept="image/*">
+                <small class="text-muted">Formatos permitidos: JPG, PNG, GIF. Máximo 2MB. Dejar vacío para mantener la foto actual.</small>
+            </div>
+
+            <div class="d-flex justify-content-center">
+                <button type="submit" class="btn btn-primary">Actualizar Representante</button>
+                <a href="{{ route('representantes.index') }}" class="btn btn-secondary ms-2">Cancelar</a>
+            </div>
+        </form>
     </div>
 </div>
 

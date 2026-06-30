@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Http\Requests\CambiarContrasenaRequest; // Importa el Form Request
+use App\Http\Requests\CambiarContrasenaRequest;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
@@ -11,82 +11,80 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\PreguntaSeguridad;
 use App\Models\RespuestaSeguridadUsuario;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
-    public function login () {
-
-        // Si el usuario esta Autenticado redirigir a la pagina de inicio de lo contrario mostrar el formulario de login
+    public function login()
+    {
         if (Auth::check()) {
             return redirect()->route("home");
-
         } else {
             $scripts = asset("js/auth.js");
             return view("auth.login", compact("scripts"));
         }
     }
 
-    public function procesarLogin(Request $request) {
+    public function procesarLogin(Request $request)
+    {
         try {
+            // Validar cédula con 7-8 dígitos
+            $request->validate([
+                'cedula'   => 'required|numeric|digits_between:7,8',
+                'password' => 'required|string',
+            ], [
+                'cedula.digits_between' => 'La cédula debe tener 7 u 8 dígitos numéricos.',
+            ]);
+
             $cedula = $request->post("cedula");
             $password = $request->post("password");
-    
-            // Buscar al usuario por cédula
-            $user = User::where('cedula', $cedula)->first();
-    
-            // Verificar si el usuario existe y si la contraseña es correcta
-            if ($user && Hash::check($password, $user->password)) {
 
-                // Comprobar si el usuario está activo
+            $user = User::where('cedula', $cedula)->first();
+
+            if ($user && Hash::check($password, $user->password)) {
                 if (!$user->activo) {
                     return response()->json([
-                        'status' => 'error',
-                        'mensaje' => 'El usuario se encuentra desactivado. Contacta al administrador del sistema.',
+                        'status'  => 'error',
+                        'mensaje' => 'El usuario se encuentra desactivado. Contacta al administrador.',
                     ]);
                 }
-                
-                // Verificar si el usuario ha configurado su contraseña
+
                 if ($user->ha_configurado_contraseña == 0) {
-                    // Si no ha configurado la contraseña, no permitimos la autenticación
                     session([
                         'first_login' => true,
-                        'cedula' => $cedula,
-                    ]); // Guarda el estado en la sesión
+                        'cedula'      => $cedula,
+                    ]);
                     return response()->json([
                         'status' => 'primera_vez',
                     ]);
                 }
-    
-                // Si la contraseña está configurada correctamente, autenticamos al usuario
+
                 Auth::login($user);
-    
                 return response()->json([
                     'status' => 'success',
                 ]);
             }
-    
-            // Si las credenciales son incorrectas, devolver error
+
             return response()->json([
-                'status' => 'error',
+                'status'  => 'error',
                 'mensaje' => 'Usuario o contraseña incorrectos. Intenta de nuevo.',
             ]);
-    
+
         } catch (ValidationException $error) {
             return mensajeErrorModelo($error);
         } catch (\Exception $error) {
             return mensajeErrorInesperado($error);
         }
     }
-    
 
-    public function completarConfiguracion () {
+    public function completarConfiguracion()
+    {
         $scripts = asset("js/auth.js");
         $preguntas = PreguntaSeguridad::all();
         return view("auth.completar_configuracion", compact("scripts", "preguntas"));
     }
 
-    public function procesarConfiguracion(CambiarContrasenaRequest $request) {
+    public function procesarConfiguracion(CambiarContrasenaRequest $request)
+    {
         try {
             $cedula = $request->session()->get("cedula");
             $newPassword = $request->post('newPassword');
@@ -101,19 +99,17 @@ class AuthController extends Controller
 
             if (!$user) {
                 return response()->json([
-                    'status' => 'error',
+                    'status'  => 'error',
                     'mensaje' => 'Usuario no encontrado.',
                 ]);
             }
 
             DB::beginTransaction();
 
-            // Actualizar contraseña del usuario
             $user->password = $newPassword;
             $user->ha_configurado_contraseña = 1;
             $user->save();
 
-            // Guardar respuestas de seguridad
             $respuestas = [
                 ['pregunta' => $pregunta1, 'respuesta' => $respuesta1],
                 ['pregunta' => $pregunta2, 'respuesta' => $respuesta2],
@@ -123,9 +119,9 @@ class AuthController extends Controller
             foreach ($respuestas as $index => $respuesta) {
                 RespuestaSeguridadUsuario::create([
                     'usuario_cedula' => $cedula,
-                    'pregunta_id' => $respuesta['pregunta'],
-                    'respuesta_hash' => Hash::make($respuesta['respuesta']), // Hashea la respuesta
-                    'orden' => $index + 1, // Asigna el orden (1, 2, 3)
+                    'pregunta_id'    => $respuesta['pregunta'],
+                    'respuesta_hash' => Hash::make($respuesta['respuesta']),
+                    'orden'          => $index + 1,
                 ]);
             }
 
@@ -133,8 +129,8 @@ class AuthController extends Controller
             DB::commit();
 
             return response()->json([
-                'status' => 'success',
-                'titulo' => '¡Genial!',
+                'status'  => 'success',
+                'titulo'  => '¡Genial!',
                 'mensaje' => 'Inicio de Sesión Completado con éxito.',
             ]);
 
@@ -147,13 +143,12 @@ class AuthController extends Controller
         }
     }
 
-    public function logout(Request $request) {
-        Auth::logout(); // Cierra la sesión del usuario
-        $request->session()->invalidate(); // Invalida la sesión
-        $request->session()->regenerateToken(); // Regenera el token CSRF por seguridad
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return redirect()->route('auth.login'); // Redirige a la página de inicio
+        return redirect()->route('auth.login');
     }
-    
-    
 }

@@ -1,3 +1,9 @@
+{{-- ========================================================= --}}
+{{-- VISTA: representantes/crear_representante.blade.php     --}}
+{{-- PROPÓSITO: Formulario de registro de representante       --}}
+{{-- Nacionalidad se asigna automáticamente según el tipo V/E --}}
+{{-- ========================================================= --}}
+
 <x-header />
 
 <x-dashboard>
@@ -10,123 +16,110 @@
     <x-slot name="modulo">Representantes / Registrar Representante</x-slot>
 </x-titulos>
 
-
 <div class="contenedor">
+    <div class="main">
+        <form action="{{ route('representantes.store') }}" method="POST" enctype="multipart/form-data">
+            @csrf
 
-    <div class="main d-flex justify-content-center">
-
-        <form action="#" method="POST" id="registroRepresentanteForm" class="d-flex">
-
-            {{-----------------  Datos Personales  ---------------}}
-            <fieldset class="d-flex flex-column mostrar" id="datosPersonalesForm">
-                <legend class="titulo mx-auto">DATOS PERSONALES</legend>
-
-                <div class="row d-flex justify-content-around">
-                    <div class="grupo-formulario col-12 col-lg-6 mb-5 ">
-                        <label for="nacionalidad">Nacionalidad</label>
-                        <select name="nacionalidad" id="nacionalidad" class="input-control col-12 flex-fill">
-                            <option value="" selected disabled>Seleccione la nacionalidad</option>
-
-                            {{-- Mostramos las nacionalidades --}}
-                            @foreach ($nacionalidades as $nacionalidad)
-                                <option value="{{ $nacionalidad->id_nacionalidad }}">{{ $nacionalidad->nacionalidad }}
-                                </option>
-                            @endforeach
-
-                        </select>
-                    </div>
-                    <div class="grupo-formulario col-12 col-lg-6 mb-5 ">
-                        <label for="cedula">Cédula</label>
-                        <input type="number" id="cedula" placeholder="Ingrese la cédula" autocomplete="off"
-                            class="input-control col-12" onkeydown="caracteresCedula(event)">
-                    </div>
+            {{-- Mostrar errores de validación --}}
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
+            @endif
 
-                <div class="row d-flex justify-content-around">
-                    <div class="grupo-formulario col-12 col-lg-6 mb-5 ">
-                        <label for="nombres">Nombres</label>
-                        <input type="text" id="nombres" placeholder="Ingrese los nombres" autocomplete="off"
-                            class="input-control col-12">
-                    </div>
-                    <div class="grupo-formulario col-12 col-lg-6 mb-5 ">
-                        <label for="apellidos">Apellidos</label>
-                        <input type="text" id="apellidos" placeholder="Ingrese los apellidos"
-                            class="input-control col-12">
-                    </div>
+            {{-- CÉDULA: tipo + número --}}
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <label for="tipo_cedula">Tipo de cédula</label>
+                    <select name="tipo_cedula" id="tipo_cedula" class="input-control" required>
+                        <option value="" disabled selected>Seleccione</option>
+                        <option value="V">V (Venezolano)</option>
+                        <option value="E">E (Extranjero)</option>
+                    </select>
                 </div>
-
-
-                <div class="row d-flex justify-content-around">
-                    <div class="grupo-formulario col-12 col-lg-6 mb-5 ">
-                        <label for="genero">Género</label>
-                        <select name="genero" id="genero" class="input-control col-12">
-                            <option value="" selected disabled>Seleccione el género</option>
-
-                            {{-- Mostramos los generos --}}
-                            @foreach ($generos as $genero)
-                                <option value="{{ $genero->id_genero }}">{{ $genero->genero }}</option>
-                            @endforeach
-
-                        </select>
-                    </div>
-                    <div class="grupo-formulario col-12 col-lg-6 mb-5 ">
-                        <label for="fecha_nacimiento">Fecha de Nacimiento</label>
-                        <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" data-formulario="representante"
-                            class="col-12 input-control">
-                    </div>
+                <div class="col-md-9">
+                    <label for="numero_cedula">Número de cédula (7 u 8 dígitos)</label>
+                    <input type="text" 
+                           name="numero_cedula" 
+                           id="numero_cedula" 
+                           class="input-control" 
+                           placeholder="Ej: 1234567 o 12345678"
+                           maxlength="8"
+                           inputmode="numeric"
+                           pattern="\d{7,8}"
+                           oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0,8);"
+                           value="{{ old('numero_cedula') }}"
+                           required>
+                    <small class="text-muted">Ejemplo: 1234567 (7 dígitos) o 12345678 (8 dígitos). Solo números.</small>
                 </div>
+            </div>
 
-                <div class="row mb-5 d-flex justify-content-center">
-                    <div class="grupo-formulario col-md-8">
-                        <label for="lugar_nacimiento" class="mb-2">Lugar de Nacimiento</label>
-                        <textarea name="lugar_nacimiento" id="lugar_nacimiento" class="textarea-control col-12" rows="5"
-                            placeholder="Ingrese el lugar de nacimiento"></textarea>
-                    </div>
+            {{-- DATOS PERSONALES (género, fecha, lugar de nacimiento) --}}
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <label for="id_genero">Género</label>
+                    <select name="id_genero" id="id_genero" class="input-control" required>
+                        <option value="" disabled selected>Seleccione</option>
+                        @foreach ($generos as $genero)
+                            <option value="{{ $genero->id_genero }}" {{ old('id_genero') == $genero->id_genero ? 'selected' : '' }}>{{ $genero->genero }}</option>
+                        @endforeach
+                    </select>
                 </div>
-
-                <div class="d-flex justify-content-center">
-                    <button type="button" class="boton text-center w-25" id="avanzarDatosPersonales">Avanzar</button>
+                <div class="col-md-4">
+                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                    <input type="date" name="fecha_nacimiento" id="fecha_nacimiento" class="input-control" value="{{ old('fecha_nacimiento') }}" required>
                 </div>
-
-            </fieldset> {{-----------------  Fin Datos Personales  ---------------}}
-
-
-            {{------------------- Datos Adicionales -------------------}}
-            <fieldset class="ocultar flex-column justify-content-between" id="informacionEstudioForm">
-                <legend class="titulo mx-auto">DATOS ADICIONALES</legend>
-
-                <div class="row mb-5 d-flex justify-content-around">
-
-                    <div class="grupo-formulario col-md-12 col-lg-5 mb-4">
-                        <label for="correo">Dirección de Correo</label>
-                        <input type="email" name="correo" id="correo" placeholder="Ingrese el correo" class="col-12 input-control" required>
-                    </div>
-                    <div class="grupo-formulario col-md-12 col-lg-5 mb-4">
-                        <label for="telefono">Número de Teléfono</label>
-                        <input type="text" name="telefono" id="telefono" placeholder="Ingrese el número" class="col-12 input-control" required>
-                    </div>
+                <div class="col-md-4">
+                    <label for="lugar_nacimiento">Lugar de nacimiento</label>
+                    <input type="text" name="lugar_nacimiento" id="lugar_nacimiento" class="input-control" value="{{ old('lugar_nacimiento') }}" required>
                 </div>
+            </div>
 
-                <div class="d-flex justify-content-between">
-                    <button type="button" class="boton w-25" onclick="regresar($(this).parent())">Regresar</button>
-                    <button type="submit" class="boton w-25">Registrar Representante</button>
+            {{-- Nombres y apellidos --}}
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="nombres">Nombres</label>
+                    <input type="text" name="nombres" id="nombres" class="input-control" value="{{ old('nombres') }}" required>
                 </div>
+                <div class="col-md-6">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" name="apellidos" id="apellidos" class="input-control" value="{{ old('apellidos') }}" required>
+                </div>
+            </div>
 
+            {{-- CORREO Y TELÉFONO --}}
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" name="correo" id="correo" class="form-control" value="{{ old('correo') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="telefono">Teléfono</label>
+                    <input type="text" name="telefono" id="telefono" class="form-control" placeholder="Ej: 04121234567" value="{{ old('telefono') }}" required>
+                </div>
+            </div>
 
-            </fieldset> {{------------------- Fin Datos Adicionales -------------------}}
+            {{-- Foto opcional --}}
+            <div class="form-group mb-4">
+                <label for="foto">Fotografía (opcional)</label>
+                <input type="file" name="foto" class="form-control-file" accept="image/*">
+                <small class="text-muted">Formatos permitidos: JPG, PNG, GIF. Máximo 2MB.</small>
+            </div>
 
+            <div class="d-flex justify-content-center">
+                <button type="submit" class="boton w-35">Registrar Representante</button>
+            </div>
         </form>
-
     </div>
 </div>
-
-
 
 <x-footer>
     <x-slot name="scripts">
         <script src="{{ $scripts }}"></script>
-        <script>
-            let url = "{{ route('representantes.store') }}";
-        </script>
     </x-slot>
 </x-footer>

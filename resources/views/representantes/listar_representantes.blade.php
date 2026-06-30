@@ -44,9 +44,9 @@
                         <td>{{ $representante->nombres }} {{ $representante->apellidos }}</td>
                         <td>{{ date('Y-m-d', strtotime($representante->fecha_registro)) }}</td>
                         <td>
-                            <a href="{{route('representantes.edit', ['cedula' => $representante->cedula])}}" title="Ver Representante">
-                                <img src="{{asset('iconos/ver.svg')}}" alt="ver representante">
-                            </a>
+                           <a href="{{ route('representantes.edit', $representante->id_representante) }}" title="Ver Representante">
+                                <img src="{{ asset('iconos/ver.svg') }}" alt="ver representante">
+                                </a>
                         </td>
                     </tr>
                 @endforeach

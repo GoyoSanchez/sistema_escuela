@@ -1,123 +1,90 @@
+// ==========================================================
+// CONFIGURACIÓN CSRF GLOBAL PARA TODAS LAS PETICIONES AJAX
+// ==========================================================
+$.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+});
+
 $(document).ready(function () {
 
-    // Vista formulario Crear Representante
+    // =================== VISTA CREAR REPRESENTANTE ===================
     if (document.getElementById("registroRepresentanteForm")) {
 
+        // Expresiones regulares para validaciones de cliente
         let regexCampoRequerido = /.+/;
-        let regexCedula = /^[1-9][0-9]{5,8}$/; // Misma regex que se usa en el modelo Representante
-        let regexNombresApellidos = /^[A-Za-zÁáÉéÍíÓóÚúÑñ ]+$/; // Misma regex que se usa en el modelo Representante
-        let regexTelefono = /^[\d\-]+$/; // Misma regex que se usa en el modelo Representante
+        let regexNumeroCedula = /^[0-9]{7,8}$/;
+        let regexNombresApellidos = /^[A-Za-zÁáÉéÍíÓóÚúÑñ ]+$/;
+        let regexTelefono = /^[\d\-]+$/;
 
+        // Avanzar desde la primera sección (datos personales)
         $("#avanzarDatosPersonales").on("click", function () {
+            let isValid = true;
 
-            let isValid = true; //Bandera para verificar si todos los campos son validos
-    
-            // Validar Nacionalidad
-            if (!validarSelect($("#nacionalidad"), "Debe seleccionar una nacionalidad.")) isValid = false;
-    
-            // Validar Cédula
-            // Validar campo vacío
-            if (!validarTexto($("#cedula"), regexCampoRequerido, "Debe ingresar la cédula.")) {
+            // Validar Tipo de cédula
+            let tipoCedula = $("#tipo_cedula").val();
+            if (!tipoCedula) {
+                mostrarError($("#tipo_cedula"), "Debe seleccionar el tipo de cédula.");
                 isValid = false;
-            // Validación de formato
-            } else if  (!validarTexto($("#cedula"), regexCedula, "El Formato de la Cédula no es Válido")) { 
-                isValid = false
+            } else {
+                limpiarError($("#tipo_cedula"));
+            }
+
+            // Validar Número de cédula
+            let numeroCedula = $("#numero_cedula").val();
+            if (!numeroCedula) {
+                mostrarError($("#numero_cedula"), "Debe ingresar el número de cédula.");
+                isValid = false;
+            } else if (!regexNumeroCedula.test(numeroCedula)) {
+                mostrarError($("#numero_cedula"), "La cédula debe tener 7 u 8 dígitos numéricos.");
+                isValid = false;
+            } else {
+                limpiarError($("#numero_cedula"));
             }
 
             // Validar Nombres
-            // Validar campo vacío
-            if (!validarTexto($("#nombres"), regexCampoRequerido, "Debe ingresar los nombres.")) {
-                isValid = false;
-            // Validación de formato
-            } else if (!validarTexto($("#nombres"), regexNombresApellidos, "El Formato del Nombre no es Válido")) {
-                isValid = false;
-            }
-    
+            if (!validarTexto($("#nombres"), regexCampoRequerido, "Debe ingresar los nombres.")) isValid = false;
+            else if (!validarTexto($("#nombres"), regexNombresApellidos, "Formato de nombre no válido.")) isValid = false;
+
             // Validar Apellidos
-            // Validación de campo vacío
-            if (!validarTexto($("#apellidos"), regexCampoRequerido, "Debe ingresar los apellidos.")) {
-                isValid = false;
-            // Validación de formato
-            } else if (!validarTexto($("#apellidos"), regexNombresApellidos, "El Formato del Apellido no es Válido")) {
-                isValid = false;
-            }
-    
+            if (!validarTexto($("#apellidos"), regexCampoRequerido, "Debe ingresar los apellidos.")) isValid = false;
+            else if (!validarTexto($("#apellidos"), regexNombresApellidos, "Formato de apellido no válido.")) isValid = false;
+
             // Validar Género
-            if (!validarSelect($("#genero"), "Debe seleccionar un género.")) isValid = false;
-    
-            // Validar Fecha de Nacimiento
-            if (!validarTexto($("#fecha_nacimiento"), regexCampoRequerido, "Debe ingresar una fecha de nacimiento.")) {
-                isValid = false;
-            } else if (!validarFechaNacimiento($("#fecha_nacimiento"), "El representante debe tener al menos 18 años.")) {
-                isValid = false;
-            }
-    
-            // Validar Lugar de Nacimiento
+            if (!validarSelect($("#id_genero"), "Debe seleccionar un género.")) isValid = false;
+
+            // Validar Fecha de nacimiento
+            if (!validarTexto($("#fecha_nacimiento"), regexCampoRequerido, "Debe ingresar una fecha de nacimiento.")) isValid = false;
+            else if (!validarFechaNacimiento($("#fecha_nacimiento"), "El representante debe tener al menos 18 años.")) isValid = false;
+
+            // Validar Lugar de nacimiento
             if (!validarTexto($("#lugar_nacimiento"), regexCampoRequerido, "Debe ingresar un lugar de nacimiento.")) isValid = false;
-    
-            // Si todo es válido avanzar a la siguiente sección del formulario
+
             if (isValid) {
-                const seccion = $("#datosPersonalesForm");
-                avanzar(seccion);
+                avanzar($("#datosPersonalesForm"));
             }
         });
 
+        // ==========================================================
+        // IMPORTANTE: NO INTERCEPTAMOS EL ENVÍO DEL FORMULARIO
+        // El formulario se envía de forma normal (sin AJAX) para que
+        // Laravel pueda redirigir con errores y mostrarlos en la página.
+        // El bloque de envío AJAX ha sido eliminado.
+        // ==========================================================
 
-
-        $("#registroRepresentanteForm").on("submit", function (e) {
-            e.preventDefault();
-
-            let isValid2 = true; //Bandera para verificar si todos los campos son validos
-    
-            // Validar camisa
-            if (!validarTexto($("#correo"), regexCampoRequerido, "Debe Ingresar un Correo Válido")) isValid2 = false;
-    
-            // Validar pantalon
-            if (!validarTexto($("#telefono"), regexTelefono, "El formato del Pantalón no es válido")) isValid2 = false;
-
-            if (isValid2) {
-
-                let data = {
-                    // Datos personales
-                    nombres: $("#nombres").val(),
-                    apellidos: $("#apellidos").val(),
-                    cedula: $("#cedula").val(),
-                    id_genero: $("#genero").val(),
-                    id_nacionalidad: $("#nacionalidad").val(),
-                    fecha_nacimiento: $("#fecha_nacimiento").val(),
-                    lugar_nacimiento: $("#lugar_nacimiento").val(),
-                    correo: $("#correo").val(),
-                    telefono: $("#telefono").val(),
-
-                    _token: $('meta[name="csrf-token"]').attr("content"),
-                };
-
-                let campos = validarCampos(data);
-
-                if (campos) {
-                    enviarDatosRegistro(data, url);
-                }
-            }
-        });
-
-        // Eventos para limpiar mensajes de errores en tiempo real
-        // Inputs de texto
-        $(".input-control, .textarea-control").on("input", function () {
+        // Limpiar errores en tiempo real
+        $(".input-control, .textarea-control, select").on("input change", function () {
             limpiarError($(this));
         });
+    }
 
-        // Selects
-        $("select").on("change", function () {
-            limpiarError($(this));
-        });
-
-
-    // Vista Editar Representante
-    } else if (document.getElementById("actualizarDataRepresentante")) {
+    // =================== VISTA EDITAR REPRESENTANTE ===================
+    else if (document.getElementById("actualizarDataRepresentante")) {
         $("form").on("submit", function (e) {
             e.preventDefault();
 
-            let url;
+            let url = "";
             let data = {};
             let formId = $(this).attr("id");
 
@@ -126,13 +93,15 @@ $(document).ready(function () {
                     url = "/representantes/actualizar/informacion-personal";
                     data = {
                         id_representante: $("#id_representante").val(),
-                        id_nacionalidad: $("#nacionalidad").val(),
-                        cedula: $("#cedula").val(),
+                        tipo_cedula: $("#tipo_cedula").val(),
+                        numero_cedula: $("#numero_cedula").val(),
                         nombres: $("#nombres").val(),
                         apellidos: $("#apellidos").val(),
                         id_genero: $("#genero").val(),
                         fecha_nacimiento: $("#fecha_nacimiento").val(),
                         lugar_nacimiento: $("#lugar_nacimiento").val(),
+                        correo: $("#correo").val(),
+                        telefono: $("#telefono").val(),
                         _token: $('meta[name="csrf-token"]').attr("content")
                     };
                     break;
@@ -141,10 +110,9 @@ $(document).ready(function () {
                     url = "/representantes/actualizar/informacion-adicional";
                     data = {
                         id_representante: $("#id_representante").val(),
-                        cedula: $("#cedula").val(),
                         correo: $("#correo").val(),
                         telefono: $("#telefono").val(),
-                        _token: $('meta[name="csrf-token"]').attr("content"),
+                        _token: $('meta[name="csrf-token"]').attr("content")
                     };
                     break;
 
@@ -152,55 +120,114 @@ $(document).ready(function () {
                     return;
             }
 
-            let campos = validarCampos(data);
-
-            if (campos) {
-                enviarDatosActualizar(data, url, data.cedula, "Representante");
-            }
-
+            enviarDatosActualizar(data, url, data.cedula || null, "Representante");
         });
     }
-
 });
 
-function buscarRepresentante(evento) {
-    evento.preventDefault();
-    let cedula = document.getElementById("cedula").value;
+// =================== FUNCIONES AUXILIARES (sin cambios) ===================
 
-    if (cedula == "") {
-        return Swal.fire({
-            icon: "error",
-            title: "Error",
-            text: "Por favor Ingrese una Cédula",
-        });
+function validarSelect($select, mensaje) {
+    if (!$select.val()) {
+        mostrarError($select, mensaje);
+        return false;
     }
+    limpiarError($select);
+    return true;
+}
 
-    // encodeUriComponent formatea la cédula para que pueda ser pasada a la url en caso de tener caracteres no permitidos
-    let url = "/representantes/editar/" + encodeURIComponent(cedula);
+function validarTexto($input, regex, mensaje) {
+    let valor = $input.val();
+    if (!valor) {
+        mostrarError($input, mensaje);
+        return false;
+    }
+    if (!regex.test(valor)) {
+        mostrarError($input, mensaje);
+        return false;
+    }
+    limpiarError($input);
+    return true;
+}
 
+function validarFechaNacimiento($input, mensaje) {
+    let fecha = $input.val();
+    if (!fecha) {
+        mostrarError($input, mensaje);
+        return false;
+    }
+    let hoy = new Date();
+    let nacimiento = new Date(fecha);
+    let edad = hoy.getFullYear() - nacimiento.getFullYear();
+    let mes = hoy.getMonth() - nacimiento.getMonth();
+    if (mes < 0 || (mes === 0 && hoy.getDate() < nacimiento.getDate())) {
+        edad--;
+    }
+    if (edad < 18) {
+        mostrarError($input, mensaje);
+        return false;
+    }
+    limpiarError($input);
+    return true;
+}
+
+function mostrarError($elemento, mensaje) {
+    $elemento.addClass("error");
+    let $error = $elemento.parent().find(".error-message");
+    if ($error.length === 0) {
+        $elemento.after('<div class="error-message text-danger small mt-1">' + mensaje + '</div>');
+    } else {
+        $error.text(mensaje);
+    }
+}
+
+function limpiarError($elemento) {
+    $elemento.removeClass("error");
+    $elemento.parent().find(".error-message").remove();
+}
+
+function avanzar($seccion) {
+    $seccion.addClass("ocultar").removeClass("mostrar");
+    $seccion.next().addClass("mostrar").removeClass("ocultar");
+}
+
+function regresar($boton) {
+    let $fieldset = $boton.closest("fieldset");
+    $fieldset.addClass("ocultar").removeClass("mostrar");
+    $fieldset.prev().addClass("mostrar").removeClass("ocultar");
+}
+
+// Funciones de envío AJAX para la edición (se mantienen)
+function enviarDatosActualizar(data, url, cedula, tipo) {
     $.ajax({
         url: url,
-        method: "GET",
+        type: "POST",
+        data: data,
+        headers: { 'X-CSRF-TOKEN': data._token },
         success: function (response) {
-            if (response.status == "error") {
+            if (response.status === "success") {
                 Swal.fire({
-                    icon: "error",
-                    title: "Oops...",
+                    icon: "success",
+                    title: "Actualizado",
                     text: response.mensaje,
+                    timer: 2000,
+                    showConfirmButton: false
+                }).then(() => {
+                    if (cedula) window.location.href = `/representantes/editar/${cedula}`;
+                    else location.reload();
                 });
+            } else {
+                Swal.fire({ icon: "error", title: "Error", text: response.mensaje });
             }
         },
         error: function (xhr) {
-            console.error(xhr.responseText); // Imprimimos error para depurar
-            Swal.fire({
-                icon: "error",
-                title: "Oops...",
-                text: "Ha ocurrido un error al enviar los datos",
-            });
-        },
+            if (xhr.status === 422) {
+                let errors = xhr.responseJSON.errors;
+                let mensajes = Object.values(errors).flat().join("\n");
+                Swal.fire({ icon: "error", title: "Errores de validación", text: mensajes });
+            } else {
+                Swal.fire({ icon: "error", title: "Oops...", text: "Ha ocurrido un error inesperado." });
+            }
+        }
     });
-}
-
-function asignarRepresentado(cedulaRepresentante) {
-    return window.location.href = `/generales/asignar_representante?cedula_representante=${cedulaRepresentante}`;
 }

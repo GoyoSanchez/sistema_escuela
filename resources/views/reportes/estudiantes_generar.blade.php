@@ -12,12 +12,15 @@
 </head>
 
 <body class="p-3">
-    <div class="row mb-4">
-        <div class="col-xs-2 col-sm-3"></div>
-        <h1 class="col-xs-8 col-sm-6 fw-bold text-center m-0">REPORTE DE ESTUDIANTES ACTIVOS</h1>
-        <div class="col-xs-2 col-sm-3 align-self-center text-end">
-            <span class="fw-semibold">Fecha:</span>
-            <span>{{ $fechaActual }}</span>
+    <div class="row mb-4 align-items-center">
+        <div class="col-xs-2 col-sm-2 text-start">
+            <img src="{{ asset('images/logo_escuela.png') }}" alt="Logo" style="width: 100px;">
+    </div>
+        <div class="col-xs-8 col-sm-8">
+            <h1 class="fw-bold text-center m-0">REPORTE DE ESTUDIANTES ACTIVOS</h1>
+        </div>
+        <div class="col-xs-2 col-sm-2 text-end">
+            <span class="fw-semibold">Fecha:</span> {{ $fechaActual }}
         </div>
     </div>
 

@@ -419,8 +419,8 @@ label {
 .role-administrador { 
     --role-main-color: #7700ff91; /* Azul */
 }
-/* Rol: ADMINISTRATIVO */
-.role-administrativo {
+/* Rol: SECRETARIO */
+.role-secretario {
     --role-main-color: #253fc6b3; /* Verde */
 }
 /* Rol: DESCONOCIDO (Fallback) */

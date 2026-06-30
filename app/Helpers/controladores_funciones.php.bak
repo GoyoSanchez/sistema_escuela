@@ -1,0 +1,42 @@
+<?php
+
+use Illuminate\Validation\ValidationException;
+
+// ==========================================================
+// FUNCIÓN PARA ERRORES DE VALIDACIÓN (MUESTRA MENSAJE ESPECÍFICO)
+// ==========================================================
+function mensajeErrorModelo(ValidationException $error)
+{
+    // Obtener todos los errores
+    $errores = $error->errors();
+    
+    // Extraer el primer mensaje del primer campo con error
+    $primerError = reset($errores)[0] ?? 'Error de validación';
+    
+    // Retornar respuesta JSON con el mensaje claro
+    return response()->json([
+        'status' => 'error',
+        'mensaje' => $primerError,   // Aquí se muestra el texto exacto (ej: "El número de cédula debe tener 7 u 8 dígitos...")
+        'errors' => $errores
+    ], 422);
+}
+
+// ==========================================================
+// FUNCIÓN PARA ERRORES INESPERADOS
+// ==========================================================
+function mensajeErrorInesperado(\Exception $error)
+{
+    return response()->json([
+        'status' => 'error',
+        'mensaje' => 'Ha ocurrido un error inesperado. Contacte al administrador. Código: ' . $error->getCode()
+    ], 500);
+}
+
+// (Opcional) Función para pruebas
+function mensajeErrorPruebas(\Exception $error)
+{
+    return response()->json([
+        'status' => 'error',
+        'mensaje' => 'Ha ocurrido el siguiente error: ' . $error->getMessage()
+    ]);
+}
